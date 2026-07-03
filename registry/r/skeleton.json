@@ -6,6 +6,7 @@
   "description": "Placeholder block shown while content is loading.",
   "registryDependencies": [
     "https://getloopscale.github.io/getloopscale-ui/r/cn.json",
+    "https://getloopscale.github.io/getloopscale-ui/r/live-region-context.json",
     "https://getloopscale.github.io/getloopscale-ui/r/tailwind-preset.json"
   ],
   "files": [
