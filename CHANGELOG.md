@@ -2,6 +2,23 @@
 
 ## [Unreleased]
 
+## [0.15.0] - 2026-07-09
+
+### Changed
+- **BREAKING (type-only): the six fixed-slot primitives now REJECT `children` at the type level.**
+  `Alert`, `EmptyState`, `MetricCard`, `StatTile`, `PlanBadge`, and `UpdateBanner` render only their
+  named slots (title/description/value/label/…); they never rendered `children`, so passing them
+  **silently dropped the body** (getloopscale/loop-console#175). Their props now `Omit<…, "children">`, so
+  `<Alert>text</Alert>` is a **compile error** instead of a runtime data loss — the body must go through
+  the named slot (e.g. `description`). This only breaks builds that were *already* passing children
+  (silently broken at runtime); the compile error points at the exact site. A `children-rejected.test-d.tsx`
+  type-level test (enforced by `tsc --noEmit`) pins the rejection for all six. Migration: move the
+  dropped `children` into the primitive's slot prop (`description`/`value`/etc.).
+
+### Fixed
+- `scripts/validate-registry.ts` — guard a possibly-`undefined` regex capture group so the repo
+  typecheck is green (pre-existing, unrelated to the primitives).
+
 ## [0.14.0] - 2026-07-03
 
 ### Added
