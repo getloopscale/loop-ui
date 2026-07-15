@@ -1,0 +1,14 @@
+/* Ladle-only entry (dev tooling — não é shipped no pacote).
+ *
+ * global-v4.css é o entry CANÔNICO do ecossistema (mesma experiência do
+ * dashboard/loopzero-ui styles.css): tailwind v4 core + fonts + tokens
+ * runtime + @theme v4 + base layer (focus ring violeta, scrollbar,
+ * ligatures Geist, cursor de botão). Ver issue getloopscale-ui#10 — estes
+ * arquivos devem voltar a ser publicados no pacote.
+ *
+ * O @config soma o loopScaleUIPreset DESTE repo (tailwindcss-animate + tokens
+ * utility-level que o @theme não cobre) e o @source escaneia src/.
+ */
+@import "./global-v4.css";
+@config "./tailwind.config.ts";
+@source "../src";
