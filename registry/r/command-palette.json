@@ -4,7 +4,10 @@
   "type": "registry:ui",
   "title": "CommandPalette",
   "description": "Cmd+K-style global launcher with arrow-key navigation, fuzzy ranking, and Enter/Escape behavior — built on cmdk + LoopScale Dialog.",
-  "dependencies": ["cmdk", "lucide-react"],
+  "dependencies": [
+    "cmdk",
+    "lucide-react"
+  ],
   "registryDependencies": [
     "https://getloopscale.github.io/getloopscale-ui/r/cn.json",
     "https://getloopscale.github.io/getloopscale-ui/r/dialog.json",

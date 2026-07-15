@@ -4,7 +4,9 @@
   "type": "registry:ui",
   "title": "JsonViewer",
   "description": "Read-only collapsible JSON tree, dependency-free: boolean/depth collapse with lazy subtrees, per-type rendering (BigInt, Date, undefined), long-string truncation, circular-safe rendering and copy via CopyButton.",
-  "dependencies": ["lucide-react"],
+  "dependencies": [
+    "lucide-react"
+  ],
   "registryDependencies": [
     "https://getloopscale.github.io/getloopscale-ui/r/cn.json",
     "https://getloopscale.github.io/getloopscale-ui/r/copy-button.json",

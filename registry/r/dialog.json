@@ -4,7 +4,10 @@
   "type": "registry:ui",
   "title": "Dialog",
   "description": "Modal overlay built on Radix Dialog.",
-  "dependencies": ["@radix-ui/react-dialog", "lucide-react"],
+  "dependencies": [
+    "@radix-ui/react-dialog",
+    "lucide-react"
+  ],
   "registryDependencies": [
     "https://getloopscale.github.io/getloopscale-ui/r/cn.json",
     "https://getloopscale.github.io/getloopscale-ui/r/tailwind-preset.json"

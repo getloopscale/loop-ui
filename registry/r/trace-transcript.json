@@ -4,7 +4,10 @@
   "type": "registry:ui",
   "title": "TraceTranscript",
   "description": "Reader-mode feed of a trace: one card per span (role badge + output preview + token/cost/duration micro-stats), with collapsible group headers for subagent subtrees (nesting-safe: descendants come from the tree). Virtualizes above a threshold. Controlled selection.",
-  "dependencies": ["lucide-react", "@tanstack/react-virtual"],
+  "dependencies": [
+    "lucide-react",
+    "@tanstack/react-virtual"
+  ],
   "registryDependencies": [
     "https://getloopscale.github.io/getloopscale-ui/r/cn.json",
     "https://getloopscale.github.io/getloopscale-ui/r/badge.json",
