@@ -14,6 +14,19 @@
 
 ### Security
 
+## [0.20.0] - 2026-07-15
+
+### Added
+- `Stepper` composite — pipeline de progresso multi-etapas promovido do build-timeline do
+  dashboard loop-console: estado explícito por etapa (`pending/active/done/failed` — falha pode
+  ocorrer em etapa arbitrária), orientações vertical (default) e horizontal, slot de timestamp
+  por etapa, slot de retry renderizado apenas em etapas com falha, truncamento de labels longos
+  com tooltip, e acessibilidade nativa (`ol` + `aria-current="step"` + estado de falha em texto,
+  não só cor). Helper puro `deriveSteps(defs, activeIndex)` exportado para o caso wizard-simples.
+  29 testes de comportamento (axe: zero violations nas duas orientações), 4 Ladle stories
+  (build pipeline com retry, ingest do looprag com timestamps, composição com StatusDot/Badge,
+  horizontal), registry item `stepper`. Zero dependências novas. (getloopscale-ui#M4)
+
 ## [0.19.0] - 2026-07-15
 
 ### Added
