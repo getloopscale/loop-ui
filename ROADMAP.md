@@ -82,7 +82,7 @@ Expandir o design system Violet Forge (`@getloopscale/ui`) com os padrões gené
 
 ---
 
-### M1 — [ ] Primitives de playground: Slider + Combobox
+### M1 — [x] Primitives de playground: Slider + Combobox
 
 **Objective:** Entregar os dois primitives de entrada interativa que os playgrounds de recall (loopmem) e retrieval (looprag) exigem — Slider para topK/threshold/diversify e Combobox com typeahead para seleção de scope/collection/entity.
 
