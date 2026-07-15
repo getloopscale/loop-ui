@@ -1,0 +1,15 @@
+{
+  "slug": "adoption-dedup",
+  "tasks": [
+    {"id":"T1.0","phase":1,"status":"committed","commit_sha":"lib","files":[".claude/knowledge-base/audits/adoption-northstar-2026-07-15.md"],"wiring":{"a":"pass","b":"pass","c":"pass"},"wiring_note":"audit documental"},
+    {"id":"T2.0","phase":2,"status":"committed","commit_sha":"e618bd6 (dashboard)","files":["dashboard/package.json","9 arquivos retarget"],"wiring":{"a":"pass","b":"pass","c":"pass"},"wiring_note":"known-fail projects.test → getloopscale-ui#8/0.22.1"},
+    {"id":"T2.1","phase":2,"status":"committed","commit_sha":"c9eaf13 (dashboard)","files":["lens.tsx","dashboards.tsx","evaluators.tsx","widgets.ts","lens-series.ts","lens.test.tsx","DELETE metric-trend-chart"],"wiring":{"a":"pass","b":"pass","c":"pass"},"wiring_note":"421/421 lens"},
+    {"id":"T2.2","phase":2,"status":"committed","commit_sha":"201dbc5 (dashboard)","files":["build-timeline-live.{tsx,test.tsx}","DELETE build-step-card"],"wiring":{"a":"pass","b":"pass","c":"pass"},"wiring_note":"53/53 deploy+detail"},
+    {"id":"T2.3","phase":2,"status":"committed","commit_sha":"bb12a1a (dashboard)","files":["trace-detail/breadcrumb.tsx"],"wiring":{"a":"pass","b":"pass","c":"pass"},"wiring_note":"89/89"},
+    {"id":"T2.4","phase":2,"status":"committed","commit_sha":"93e08b3 (dashboard)","files":["DELETE build-timeline+stories","DELETE virtual-table+test"],"wiring":{"a":"pass","b":"pass","c":"pass"},"wiring_note":"deleção seca; re-grep no ato"},
+    {"id":"T3.0","phase":3,"status":"committed","commit_sha":"74c09a8 (studio)","files":["packages/studio/package.json"],"wiring":{"a":"pass","b":"pass","c":"pass"},"wiring_note":"160/160"},
+    {"id":"T3.1","phase":3,"status":"committed","commit_sha":"aa318e6 (studio)","files":["pages/events/index.tsx","events.test.tsx"],"wiring":{"a":"pass","b":"pass","c":"pass"},"wiring_note":"9/9"},
+    {"id":"T3.2","phase":3,"status":"committed","commit_sha":"c4e2d0e (studio)","files":["pages/playground/*","data/datasource.ts","fixture-datasource.ts","test/setup.ts"],"wiring":{"a":"pass","b":"pass","c":"pass"},"wiring_note":"12/12; params fluem p/ ds.runAgent (EC-1 ok)"},
+    {"id":"T4.0","phase":4,"status":"committed","commit_sha":"lib","files":[".claude/knowledge-base/audits/adoption-northstar-2026-07-15.md"],"wiring":{"a":"pass","b":"pass","c":"pass"},"wiring_note":"delta 46→48"}
+  ]
+}
