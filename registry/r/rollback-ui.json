@@ -4,9 +4,7 @@
   "type": "registry:block",
   "title": "RollbackUI",
   "description": "Instant rollback selector showing recent versions.",
-  "dependencies": [
-    "lucide-react"
-  ],
+  "dependencies": ["lucide-react"],
   "registryDependencies": [
     "https://getloopscale.github.io/getloopscale-ui/r/badge.json",
     "https://getloopscale.github.io/getloopscale-ui/r/button.json",

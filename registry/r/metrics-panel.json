@@ -4,9 +4,7 @@
   "type": "registry:block",
   "title": "MetricsPanel",
   "description": "Grid of metric tiles for observability dashboards.",
-  "dependencies": [
-    "lucide-react"
-  ],
+  "dependencies": ["lucide-react"],
   "registryDependencies": [
     "https://getloopscale.github.io/getloopscale-ui/r/cn.json",
     "https://getloopscale.github.io/getloopscale-ui/r/tailwind-preset.json"

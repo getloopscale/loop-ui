@@ -4,9 +4,7 @@
   "type": "registry:ui",
   "title": "Badge",
   "description": "Small status / tag indicator with semantic variants (default, primary, success, warning, destructive, info).",
-  "dependencies": [
-    "class-variance-authority"
-  ],
+  "dependencies": ["class-variance-authority"],
   "registryDependencies": [
     "https://getloopscale.github.io/getloopscale-ui/r/cn.json",
     "https://getloopscale.github.io/getloopscale-ui/r/tailwind-preset.json"

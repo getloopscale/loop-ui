@@ -4,9 +4,7 @@
   "type": "registry:ui",
   "title": "MetricCard",
   "description": "Dashboard metric tile composite — title + value + delta with trend semantics. Supports invertTrend for cost/churn metrics (EC-17).",
-  "dependencies": [
-    "lucide-react"
-  ],
+  "dependencies": ["lucide-react"],
   "registryDependencies": [
     "https://getloopscale.github.io/getloopscale-ui/r/card.json",
     "https://getloopscale.github.io/getloopscale-ui/r/cn.json",
