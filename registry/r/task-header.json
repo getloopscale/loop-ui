@@ -4,9 +4,7 @@
   "type": "registry:ui",
   "title": "TaskHeader",
   "description": "Title bar for a task pane — composite combining heading, status badge, and chevron menu.",
-  "dependencies": [
-    "lucide-react"
-  ],
+  "dependencies": ["lucide-react"],
   "registryDependencies": [
     "https://getloopscale.github.io/getloopscale-ui/r/badge.json",
     "https://getloopscale.github.io/getloopscale-ui/r/cn.json",

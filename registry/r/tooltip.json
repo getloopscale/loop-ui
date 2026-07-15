@@ -4,9 +4,7 @@
   "type": "registry:ui",
   "title": "Tooltip",
   "description": "Built on Radix Tooltip — accessible hover / focus tooltip with delay and side / align controls.",
-  "dependencies": [
-    "@radix-ui/react-tooltip"
-  ],
+  "dependencies": ["@radix-ui/react-tooltip"],
   "registryDependencies": [
     "https://getloopscale.github.io/getloopscale-ui/r/cn.json",
     "https://getloopscale.github.io/getloopscale-ui/r/tailwind-preset.json"

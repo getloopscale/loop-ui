@@ -4,9 +4,7 @@
   "type": "registry:block",
   "title": "DomainConfig",
   "description": "Manage custom domains for a project.",
-  "dependencies": [
-    "lucide-react"
-  ],
+  "dependencies": ["lucide-react"],
   "registryDependencies": [
     "https://getloopscale.github.io/getloopscale-ui/r/badge.json",
     "https://getloopscale.github.io/getloopscale-ui/r/button.json",
