@@ -4,7 +4,11 @@
   "type": "registry:ui",
   "title": "Checkbox",
   "description": "Built on Radix Checkbox — accessible binary control with focus ring and indeterminate state support.",
-  "dependencies": ["@radix-ui/react-checkbox", "class-variance-authority", "lucide-react"],
+  "dependencies": [
+    "@radix-ui/react-checkbox",
+    "class-variance-authority",
+    "lucide-react"
+  ],
   "registryDependencies": [
     "https://getloopscale.github.io/getloopscale-ui/r/cn.json",
     "https://getloopscale.github.io/getloopscale-ui/r/tailwind-preset.json"

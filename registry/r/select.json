@@ -4,7 +4,11 @@
   "type": "registry:ui",
   "title": "Select",
   "description": "Styled wrapper around Radix Select.",
-  "dependencies": ["@radix-ui/react-select", "class-variance-authority", "lucide-react"],
+  "dependencies": [
+    "@radix-ui/react-select",
+    "class-variance-authority",
+    "lucide-react"
+  ],
   "registryDependencies": [
     "https://getloopscale.github.io/getloopscale-ui/r/cn.json",
     "https://getloopscale.github.io/getloopscale-ui/r/tailwind-preset.json"

@@ -4,7 +4,10 @@
   "type": "registry:ui",
   "title": "Button",
   "description": "Primitive action element in the Violet Forge design system.",
-  "dependencies": ["@radix-ui/react-slot", "class-variance-authority"],
+  "dependencies": [
+    "@radix-ui/react-slot",
+    "class-variance-authority"
+  ],
   "registryDependencies": [
     "https://getloopscale.github.io/getloopscale-ui/r/cn.json",
     "https://getloopscale.github.io/getloopscale-ui/r/tailwind-preset.json"

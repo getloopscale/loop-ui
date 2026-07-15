@@ -4,7 +4,9 @@
   "type": "registry:ui",
   "title": "Tabs",
   "description": "Built on Radix Tabs with active-underline styling and focus-visible ring.",
-  "dependencies": ["@radix-ui/react-tabs"],
+  "dependencies": [
+    "@radix-ui/react-tabs"
+  ],
   "registryDependencies": [
     "https://getloopscale.github.io/getloopscale-ui/r/cn.json",
     "https://getloopscale.github.io/getloopscale-ui/r/tailwind-preset.json"
