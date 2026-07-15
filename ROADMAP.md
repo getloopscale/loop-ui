@@ -158,7 +158,7 @@ Expandir o design system Violet Forge (`@getloopscale/ui`) com os padrões gené
 
 ---
 
-### M5 — [ ] FileDropzone
+### M5 — [x] FileDropzone
 
 **Objective:** Entregar o primitive de upload por drag-drop que a ingestão de documentos do looprag exige (pdf, docx, csv, imagens), com validação e a11y de teclado.
 
