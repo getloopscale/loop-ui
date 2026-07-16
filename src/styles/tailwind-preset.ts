@@ -142,7 +142,7 @@ export const loopScaleUIPreset: Partial<Config> = {
         // weight) remains separate via its line-height / weight signature.
         "body-lg": ["18px", { lineHeight: "1.56", letterSpacing: "-0.01em", fontWeight: "400" }],
         "body-md": ["14px", { lineHeight: "1.43", letterSpacing: "0", fontWeight: "400" }],
-        "body-sm": ["13px", { lineHeight: "1.46", fontWeight: "400" }],
+        "body-sm": ["14px", { lineHeight: "1.43", fontWeight: "400" }],
         // Label tier — used on buttons, nav, secondary actions
         label: ["14px", { lineHeight: "1.43", fontWeight: "500" }],
         "label-caps": ["12px", { lineHeight: "1.33", letterSpacing: "0.04em", fontWeight: "500" }],
