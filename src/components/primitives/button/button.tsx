@@ -75,9 +75,9 @@ const buttonVariants = cva(
         // md: tier ajustável via density (CSS var on :root). See D3 ADR of
         // faang-density-tightening plan. Default `comfortable` density makes
         // this 36px (--loopscale-control-h: 2.25rem). sm and lg stay hardcoded.
-        md: "h-[var(--loopscale-control-h,2.25rem)] px-[var(--loopscale-control-px,0.875rem)] text-body-sm",
+        md: "h-[var(--loopscale-control-h,2rem)] px-[var(--loopscale-control-px,0.75rem)] text-body-sm",
         lg: "h-11 px-4 text-body-md",
-        icon: "h-[var(--loopscale-control-h,2.25rem)] w-[var(--loopscale-control-h,2.25rem)] p-0",
+        icon: "h-[var(--loopscale-control-h,2rem)] w-[var(--loopscale-control-h,2rem)] p-0",
       },
     },
     defaultVariants: {
