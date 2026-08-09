@@ -40,7 +40,7 @@ function Trigger() {
           toast({
             variant: "warning",
             title: "Permission required",
-            description: "LoopScale wants to write to ~/Downloads/capturas.",
+            description: "LoopScale wants to write to ~/Downloads/screenshots.",
             action: { label: "Allow", onClick: () => undefined },
           })
         }
