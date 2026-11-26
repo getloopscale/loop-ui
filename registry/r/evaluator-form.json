@@ -6,10 +6,10 @@
   "description": "Controlled, config-driven builder for a built-in evaluator. Dispatches on value.type (Phoenix's code-evaluator model): a select switches the evaluator type; the fields below edit the config for the current type -- exact_match/contains -> a target string; regex -> pattern + optional flags; levenshtein/json_distance -> a numeric threshold. Switching type emits a fresh config of that type with sensible defaults. Fully controlled (value + onChange); the form only edits -- execution/sandboxing of the evaluator is a platform concern. Composes DS primitives.",
   "dependencies": [],
   "registryDependencies": [
-    "https://getloopscale.github.io/getloopscale-ui/r/cn.json",
-    "https://getloopscale.github.io/getloopscale-ui/r/input.json",
-    "https://getloopscale.github.io/getloopscale-ui/r/label.json",
-    "https://getloopscale.github.io/getloopscale-ui/r/tailwind-preset.json"
+    "https://getloopscale.github.io/ui/r/cn.json",
+    "https://getloopscale.github.io/ui/r/input.json",
+    "https://getloopscale.github.io/ui/r/label.json",
+    "https://getloopscale.github.io/ui/r/tailwind-preset.json"
   ],
   "files": [
     {

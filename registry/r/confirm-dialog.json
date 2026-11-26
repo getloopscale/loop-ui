@@ -8,11 +8,11 @@
     "lucide-react"
   ],
   "registryDependencies": [
-    "https://getloopscale.github.io/getloopscale-ui/r/cn.json",
-    "https://getloopscale.github.io/getloopscale-ui/r/dialog.json",
-    "https://getloopscale.github.io/getloopscale-ui/r/button.json",
-    "https://getloopscale.github.io/getloopscale-ui/r/input.json",
-    "https://getloopscale.github.io/getloopscale-ui/r/tailwind-preset.json"
+    "https://getloopscale.github.io/ui/r/cn.json",
+    "https://getloopscale.github.io/ui/r/dialog.json",
+    "https://getloopscale.github.io/ui/r/button.json",
+    "https://getloopscale.github.io/ui/r/input.json",
+    "https://getloopscale.github.io/ui/r/tailwind-preset.json"
   ],
   "files": [
     {
