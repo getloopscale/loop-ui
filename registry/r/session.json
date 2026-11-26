@@ -6,7 +6,7 @@
   "description": "Trace-level session data contract + honest metric aggregation (traceCount, wall-clock window, ∑cost, ∑tokens, error count, distinct models). Pure, total — absent cost/tokens count as 0, never NaN. Reuses the trace-core timestamp normalization.",
   "dependencies": [],
   "registryDependencies": [
-    "https://getloopscale.github.io/getloopscale-ui/r/trace.json"
+    "https://getloopscale.github.io/ui/r/trace.json"
   ],
   "files": [
     {

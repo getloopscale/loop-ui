@@ -58,7 +58,10 @@ describe("PageShell — content states", () => {
 
   it("error renders docs link when provided", () => {
     render(
-      <PageShell title="x" error={{ message: "Issue", docsHref: "https://docs.getloopscale.com" }} />,
+      <PageShell
+        title="x"
+        error={{ message: "Issue", docsHref: "https://docs.getloopscale.com" }}
+      />,
     );
     expect(screen.getByRole("link", { name: "View docs" })).toHaveAttribute(
       "href",

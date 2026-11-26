@@ -9,10 +9,10 @@
     "@tanstack/react-virtual"
   ],
   "registryDependencies": [
-    "https://getloopscale.github.io/getloopscale-ui/r/cn.json",
-    "https://getloopscale.github.io/getloopscale-ui/r/badge.json",
-    "https://getloopscale.github.io/getloopscale-ui/r/trace.json",
-    "https://getloopscale.github.io/getloopscale-ui/r/tailwind-preset.json"
+    "https://getloopscale.github.io/ui/r/cn.json",
+    "https://getloopscale.github.io/ui/r/badge.json",
+    "https://getloopscale.github.io/ui/r/trace.json",
+    "https://getloopscale.github.io/ui/r/tailwind-preset.json"
   ],
   "files": [
     {

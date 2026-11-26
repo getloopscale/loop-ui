@@ -8,9 +8,9 @@
     "lucide-react"
   ],
   "registryDependencies": [
-    "https://getloopscale.github.io/getloopscale-ui/r/card.json",
-    "https://getloopscale.github.io/getloopscale-ui/r/cn.json",
-    "https://getloopscale.github.io/getloopscale-ui/r/tailwind-preset.json"
+    "https://getloopscale.github.io/ui/r/card.json",
+    "https://getloopscale.github.io/ui/r/cn.json",
+    "https://getloopscale.github.io/ui/r/tailwind-preset.json"
   ],
   "files": [
     {
