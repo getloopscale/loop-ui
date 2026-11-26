@@ -5,18 +5,18 @@ export default { title: "Composites / Display / CodeBlock" };
 
 export const SingleCommand: Story = () => (
   <div className="w-96">
-    <CodeBlock code="loopscale deploy" terminal copyable />
+    <CodeBlock code="loopzero deploy" terminal copyable />
   </div>
 );
 
 export const MultiLine: Story = () => (
   <div className="w-96">
     <CodeBlock
-      code={`# Install loopscale CLI
-brew install getloopscale/tap/loopscale
-loopscale login
-loopscale init my-app
-loopscale deploy`}
+      code={`# Install loopzero CLI
+brew install getloopscale/tap/loopzero
+loopzero login
+loopzero init my-app
+loopzero deploy`}
       terminal
       copyable
     />

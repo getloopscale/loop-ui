@@ -5,8 +5,8 @@
   "title": "Input",
   "description": "Text input primitive with focus ring, error state, and form-field composition support.",
   "registryDependencies": [
-    "https://getloopscale.github.io/getloopscale-ui/r/cn.json",
-    "https://getloopscale.github.io/getloopscale-ui/r/tailwind-preset.json"
+    "https://getloopscale.github.io/ui/r/cn.json",
+    "https://getloopscale.github.io/ui/r/tailwind-preset.json"
   ],
   "files": [
     {

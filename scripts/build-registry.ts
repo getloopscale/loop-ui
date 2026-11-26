@@ -8,7 +8,7 @@
  *
  * The CLI consumer points shadcn at a URL serving registry/r/<name>.json.
  * Functional URL (live on every push to main via deploy-registry.yml):
- *   npx shadcn@latest add https://getloopscale.github.io/getloopscale-ui/r/button.json
+ *   npx shadcn@latest add https://getloopscale.github.io/ui/r/button.json
  * Branded URL pending DNS CNAME:
  *   npx shadcn@latest add https://ui.getloopscale.com/r/button.json
  *
@@ -160,7 +160,7 @@ async function main(): Promise<void> {
   // "The item at https://ui.shadcn.com/r/styles/default/cn.json was not found"
   // because our items declared `"registryDependencies": ["cn"]` and shadcn
   // resolves bare names against its own registry first.
-  const REGISTRY_BASE_URL = "https://getloopscale.github.io/getloopscale-ui/r";
+  const REGISTRY_BASE_URL = "https://getloopscale.github.io/ui/r";
   const ownRegistryNames = new Set(descriptors.map(({ descriptor }) => descriptor.name));
   function rewriteRegistryDeps(deps: string[] | undefined): string[] | undefined {
     if (!deps) return undefined;

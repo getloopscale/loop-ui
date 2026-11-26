@@ -8,14 +8,14 @@
     "lucide-react"
   ],
   "registryDependencies": [
-    "https://getloopscale.github.io/getloopscale-ui/r/badge.json",
-    "https://getloopscale.github.io/getloopscale-ui/r/button.json",
-    "https://getloopscale.github.io/getloopscale-ui/r/card.json",
-    "https://getloopscale.github.io/getloopscale-ui/r/copy-button.json",
-    "https://getloopscale.github.io/getloopscale-ui/r/empty-state.json",
-    "https://getloopscale.github.io/getloopscale-ui/r/json-viewer.json",
-    "https://getloopscale.github.io/getloopscale-ui/r/trace.json",
-    "https://getloopscale.github.io/getloopscale-ui/r/tailwind-preset.json"
+    "https://getloopscale.github.io/ui/r/badge.json",
+    "https://getloopscale.github.io/ui/r/button.json",
+    "https://getloopscale.github.io/ui/r/card.json",
+    "https://getloopscale.github.io/ui/r/copy-button.json",
+    "https://getloopscale.github.io/ui/r/empty-state.json",
+    "https://getloopscale.github.io/ui/r/json-viewer.json",
+    "https://getloopscale.github.io/ui/r/trace.json",
+    "https://getloopscale.github.io/ui/r/tailwind-preset.json"
   ],
   "files": [
     {

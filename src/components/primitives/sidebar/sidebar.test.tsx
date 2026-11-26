@@ -6,7 +6,7 @@ import { Sidebar } from "./sidebar.js";
 
 describe("Sidebar", () => {
   /**
-   * getloopscale/getloopscale-ui#27 — the anchor arm renders anchor attributes.
+   * getloopscale/ui#27 — the anchor arm renders anchor attributes.
    *
    * The runtime already did this; the TYPES said otherwise, so no consumer could write it. A
    * sidebar link to another site wants `target="_blank" rel="noreferrer"`, and without them it

@@ -31,7 +31,7 @@ const initial: EnvVar[] = [
   },
   {
     id: "5",
-    key: "LOOPSCALE_DEPLOY_ID",
+    key: "LOOPZERO_DEPLOY_ID",
     value: "dpl_8f3jka9dfsdfasdf",
     readonly: true,
     scope: "production",
