@@ -1,7 +1,7 @@
 # @getloopscale/ui
 
 The LoopScale design system: the brand tokens and the generic React components and primitives
-that form the non-AI foundation of the LoopScale UI stack. Apache-2.0, ESM-only.
+that form the non-AI foundation of the LoopScale UI stack. ESM-only.
 
 This is the layer with **no agent in it**: the shell, the tables, the forms, the feedback states,
 the dashboard pieces. [`loopzero-ui`](https://github.com/getloopscale/loopzero-ui) builds on top of it
