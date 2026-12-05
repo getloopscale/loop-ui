@@ -161,6 +161,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- The LoopScale proprietary license replaces the Apache-2.0 license, and the package manifests declare it. Versions already published keep the license they shipped with. (#52)
 - **Test runs no longer claim every core on the host.** `vitest.config.ts` capped nothing, so the
   default applied — `os.availableParallelism()`, one fork per core, each booting a full test
   environment. On a 12-thread machine a single `vitest run` therefore took the whole box, and
