@@ -103,6 +103,37 @@ export type DataTableProps<T> = DataTableBaseProps<T> &
       }
   );
 
+interface DataTableExpandCellProps {
+  rowId: string;
+  expandable: boolean;
+  expanded: boolean;
+  onToggle: (rowId: string) => void;
+}
+
+/** The first cell of an expandable table: the toggle, or an empty cell for a row with nothing to expand. */
+function DataTableExpandCell({ rowId, expandable, expanded, onToggle }: DataTableExpandCellProps) {
+  return (
+    <Table.Cell>
+      {expandable ? (
+        <button
+          type="button"
+          onClick={() => onToggle(rowId)}
+          aria-expanded={expanded}
+          aria-controls={`expanded-${rowId}`}
+          aria-label={expanded ? "Collapse row" : "Expand row"}
+          className="inline-flex items-center justify-center rounded-md p-0.5 hover:bg-muted"
+        >
+          {expanded ? (
+            <ChevronDown aria-hidden="true" className="size-4" />
+          ) : (
+            <ChevronRight aria-hidden="true" className="size-4" />
+          )}
+        </button>
+      ) : null}
+    </Table.Cell>
+  );
+}
+
 function DataTable<T>(props: DataTableProps<T>): ReactNode {
   if (props.virtualized) {
     return <DataTableVirtualizedBody {...props} virtualized={props.virtualized} />;
@@ -246,24 +277,12 @@ function DataTableDefaultBody<T>(props: DataTableProps<T>): ReactNode {
               <Fragment key={key}>
                 <Table.Row>
                   {expandable ? (
-                    <Table.Cell>
-                      {isExpandable ? (
-                        <button
-                          type="button"
-                          onClick={() => toggleExpand(key)}
-                          aria-expanded={isExpanded}
-                          aria-controls={`expanded-${key}`}
-                          aria-label={isExpanded ? "Collapse row" : "Expand row"}
-                          className="inline-flex items-center justify-center rounded-md p-0.5 hover:bg-muted"
-                        >
-                          {isExpanded ? (
-                            <ChevronDown aria-hidden="true" className="size-4" />
-                          ) : (
-                            <ChevronRight aria-hidden="true" className="size-4" />
-                          )}
-                        </button>
-                      ) : null}
-                    </Table.Cell>
+                    <DataTableExpandCell
+                      rowId={key}
+                      expandable={isExpandable}
+                      expanded={isExpanded}
+                      onToggle={toggleExpand}
+                    />
                   ) : null}
                   {columns.map((col) => (
                     <Table.Cell key={col.key} align={col.align} className={col.className}>

@@ -93,7 +93,9 @@ async function main(): Promise<void> {
     const fontsDist = join(DIST, "fonts");
     await mkdir(fontsDist, { recursive: true });
     const entries = await readdir(fontsSrc);
-    await Promise.all(entries.map((entry) => copyFile(join(fontsSrc, entry), join(fontsDist, entry))));
+    await Promise.all(
+      entries.map((entry) => copyFile(join(fontsSrc, entry), join(fontsDist, entry))),
+    );
   }
 
   const result = spawnSync(

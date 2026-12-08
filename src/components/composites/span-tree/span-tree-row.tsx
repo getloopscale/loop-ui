@@ -51,23 +51,12 @@ export function SpanTreeRow({
       className="flex items-center gap-2"
       style={{ paddingLeft: `${depth * 16}px` }}
     >
-      {hasChildren ? (
-        <button
-          type="button"
-          aria-label={collapsed ? `Expand ${span.name}` : `Collapse ${span.name}`}
-          aria-expanded={!collapsed}
-          onClick={() => onToggle(span.id)}
-          className="shrink-0 rounded p-0.5 text-muted-foreground hover:bg-muted/50"
-        >
-          {collapsed ? (
-            <ChevronRight className="h-3.5 w-3.5" />
-          ) : (
-            <ChevronDown className="h-3.5 w-3.5" />
-          )}
-        </button>
-      ) : (
-        <span className="w-4 shrink-0" aria-hidden="true" />
-      )}
+      <SpanTreeToggle
+        name={span.name}
+        hasChildren={hasChildren}
+        collapsed={collapsed}
+        onToggle={() => onToggle(span.id)}
+      />
       <button
         type="button"
         tabIndex={-1}
@@ -79,19 +68,13 @@ export function SpanTreeRow({
         )}
       >
         <span className="min-w-0 truncate font-mono text-xs">{span.name}</span>
-        {showMetrics && dur !== null ? (
-          <span className="shrink-0 text-muted-foreground text-xs">{formatDurationMs(dur)}</span>
-        ) : null}
+        {showMetrics ? <SpanDuration durationMs={dur} /> : null}
         {span.model ? (
           <Badge variant="outline" className="shrink-0">
             {span.model}
           </Badge>
         ) : null}
-        {showMetrics && (span.inputTokens !== undefined || span.outputTokens !== undefined) ? (
-          <span className="shrink-0 text-muted-foreground text-xs">
-            {span.inputTokens ?? 0}→{span.outputTokens ?? 0}
-          </span>
-        ) : null}
+        {showMetrics ? <SpanTokens span={span} /> : null}
         {error ? (
           <Badge variant="destructive" className="shrink-0">
             error
@@ -101,6 +84,50 @@ export function SpanTreeRow({
         {bounds ? <InlineBar span={span} bounds={bounds} error={error} /> : null}
       </button>
     </div>
+  );
+}
+
+/** The expand/collapse control, or a spacer that keeps leaf rows aligned. */
+function SpanTreeToggle({
+  name,
+  hasChildren,
+  collapsed,
+  onToggle,
+}: {
+  name: string;
+  hasChildren: boolean;
+  collapsed: boolean;
+  onToggle: () => void;
+}) {
+  if (!hasChildren) return <span className="w-4 shrink-0" aria-hidden="true" />;
+  return (
+    <button
+      type="button"
+      aria-label={collapsed ? `Expand ${name}` : `Collapse ${name}`}
+      aria-expanded={!collapsed}
+      onClick={onToggle}
+      className="shrink-0 rounded p-0.5 text-muted-foreground hover:bg-muted/50"
+    >
+      {collapsed ? (
+        <ChevronRight className="h-3.5 w-3.5" />
+      ) : (
+        <ChevronDown className="h-3.5 w-3.5" />
+      )}
+    </button>
+  );
+}
+
+function SpanDuration({ durationMs: dur }: { durationMs: number | null }) {
+  if (dur === null) return null;
+  return <span className="shrink-0 text-muted-foreground text-xs">{formatDurationMs(dur)}</span>;
+}
+
+function SpanTokens({ span }: { span: TraceSpan }) {
+  if (span.inputTokens === undefined && span.outputTokens === undefined) return null;
+  return (
+    <span className="shrink-0 text-muted-foreground text-xs">
+      {span.inputTokens ?? 0}→{span.outputTokens ?? 0}
+    </span>
   );
 }
 

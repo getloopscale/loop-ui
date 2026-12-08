@@ -331,7 +331,9 @@ function identifierParts(word: string): string[] {
 }
 
 function stripDiacritics(word: string): string {
-  return word.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+  const decomposed = word.normalize("NFD");
+  // biome-ignore lint/suspicious/noMisleadingCharacterClass: the class holds only the combining marks NFD splits off (U+0300 to U+036F), no base character for one to combine with.
+  return decomposed.replace(/[\u0300-\u036f]/g, "").toLowerCase();
 }
 
 /** Every word-part of a line, with allowlisted loanwords already dropped. */

@@ -1,7 +1,6 @@
 #!/usr/bin/env tsx
 import { existsSync } from "node:fs";
-import { mkdir, mkdtemp, readFile, readdir, rm, writeFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { readFile, readdir } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -94,60 +93,53 @@ const registryNameFromTarget = (specifier: string): string | undefined => {
   return undefined;
 };
 
-async function copyBuiltItemIntoFixture(
-  item: RegistryDescriptor,
-  fixtureRoot: string,
-): Promise<void> {
-  for (const file of item.files) {
-    if (!file.target || !file.content) continue;
-    const targetPath = join(fixtureRoot, file.target);
-    await mkdir(dirname(targetPath), { recursive: true });
-    await writeFile(targetPath, file.content);
-  }
-}
+type RegistryIndex = {
+  metadata?: { requires?: { tsconfigPathAlias?: Record<string, string[]> } };
+  items: Array<{ name: string; type: RegistryType; title: string; description: string }>;
+};
 
-async function main(): Promise<void> {
+const BUILTIN_RUNTIMES = new Set(["react", "react-dom", "react/jsx-runtime"]);
+
+async function readDescriptors(): Promise<Map<string, RegistryDescriptor>> {
   const descriptorFiles = (await readdir(REGISTRY_DIR))
     .filter(
       (file) =>
         file.endsWith(".json") && file !== "index.json" && file !== "component-classification.json",
     )
     .sort();
-
   const descriptors = new Map<string, RegistryDescriptor>();
   for (const descriptorFile of descriptorFiles) {
-    const descriptorPath = join(REGISTRY_DIR, descriptorFile);
-    const descriptor = await readJson<RegistryDescriptor>(descriptorPath);
+    const descriptor = await readJson<RegistryDescriptor>(join(REGISTRY_DIR, descriptorFile));
     descriptors.set(descriptor.name, descriptor);
+    checkDescriptor(descriptorFile, descriptor);
+  }
+  return descriptors;
+}
 
-    if (!descriptor.$schema?.includes("registry-item.json")) {
-      addFailure(descriptorFile, "must declare the shadcn registry item schema");
+function checkDescriptor(descriptorFile: string, descriptor: RegistryDescriptor): void {
+  if (!descriptor.$schema?.includes("registry-item.json")) {
+    addFailure(descriptorFile, "must declare the shadcn registry item schema");
+  }
+  if (!/^[a-z0-9][a-z0-9-]*$/.test(descriptor.name)) {
+    addFailure(descriptorFile, `invalid registry item name "${descriptor.name}"`);
+  }
+  if (!descriptor.title || !descriptor.description) {
+    addFailure(descriptorFile, "must include title and description");
+  }
+  if (!Array.isArray(descriptor.files) || descriptor.files.length === 0) {
+    addFailure(descriptorFile, "must include at least one file");
+  }
+  for (const file of descriptor.files ?? []) {
+    if (!existsSync(join(SRC_DIR, file.path))) {
+      addFailure(descriptorFile, `references missing source file src/${file.path}`);
     }
-    if (!/^[a-z0-9][a-z0-9-]*$/.test(descriptor.name)) {
-      addFailure(descriptorFile, `invalid registry item name "${descriptor.name}"`);
-    }
-    if (!descriptor.title || !descriptor.description) {
-      addFailure(descriptorFile, "must include title and description");
-    }
-    if (!Array.isArray(descriptor.files) || descriptor.files.length === 0) {
-      addFailure(descriptorFile, "must include at least one file");
-    }
-
-    for (const file of descriptor.files ?? []) {
-      const sourcePath = join(SRC_DIR, file.path);
-      if (!existsSync(sourcePath)) {
-        addFailure(descriptorFile, `references missing source file src/${file.path}`);
-      }
-      if (!file.target) {
-        addFailure(descriptorFile, `file ${file.path} must declare target`);
-      }
+    if (!file.target) {
+      addFailure(descriptorFile, `file ${file.path} must declare target`);
     }
   }
+}
 
-  const index = await readJson<{
-    metadata?: { requires?: { tsconfigPathAlias?: Record<string, string[]> } };
-    items: Array<{ name: string; type: RegistryType; title: string; description: string }>;
-  }>(join(REGISTRY_DIR, "index.json"));
+function checkIndex(index: RegistryIndex, descriptors: Map<string, RegistryDescriptor>): void {
   const indexNames = new Set(index.items.map((item) => item.name));
   for (const name of descriptors.keys()) {
     if (!indexNames.has(name)) addFailure("index.json", `missing descriptor item "${name}"`);
@@ -166,145 +158,170 @@ async function main(): Promise<void> {
       'metadata.requires.tsconfigPathAlias["@/*"] is required; consumers need the "@/" path alias mapped to ./src for shadcn-style copy-paste to resolve "@/lib/cn", "@/components/ui/...", etc.',
     );
   }
+}
 
-  const BUILTIN_RUNTIMES = new Set(["react", "react-dom", "react/jsx-runtime"]);
-
-  // Build a reverse map: shipped file target → owning registry item name.
-  // This lets us resolve imports like `@/components/ui/toaster` to the item
-  // that ships that file (in this case, `toast.json`, whose files[] includes
-  // a target `components/ui/toaster.tsx`). Without this, multi-file registry
-  // items (toast ships toast + toaster) cause spurious "missing dependency"
-  // failures on consumers that import the secondary file.
+/**
+ * Maps a local import specifier to the registry item that ships it, or undefined for a specifier
+ * that names no item.
+ *
+ * A reverse map from shipped file target to owning item resolves imports like
+ * `@/components/ui/toaster` to the item that ships that file (toast.json, whose files[] includes
+ * the target `components/ui/toaster.tsx`). Without it, multi-file items (toast ships toast and
+ * toaster) cause spurious "missing dependency" failures on consumers that import the second file.
+ */
+function dependencyResolver(
+  descriptors: Map<string, RegistryDescriptor>,
+): (specifier: string) => string | undefined {
   const targetToItemName = new Map<string, string>();
   for (const [name, descriptor] of descriptors) {
     for (const file of descriptor.files ?? []) {
       if (!file.target) continue;
-      const normalized = stripExtension(`@/${file.target}`);
-      // Multiple items shouldn't ship the same target — but if they do, last
-      // writer wins; the validate-registry "duplicate target" gate handles
-      // surface-level uniqueness elsewhere.
-      targetToItemName.set(normalized, name);
+      // Multiple items shouldn't ship the same target; if they do, the last writer wins.
+      targetToItemName.set(stripExtension(`@/${file.target}`), name);
     }
   }
-
-  function resolveDependencyName(specifier: string): string | undefined {
+  return (specifier) => {
     const stripped = stripExtension(specifier);
     const direct = registryNameFromTarget(stripped);
-    if (direct) {
-      // Check whether `direct` is itself the name of a built registry item.
-      // If not (e.g. `toaster`), try the reverse-target map.
-      if (descriptors.has(direct)) return direct;
-      const owner = targetToItemName.get(stripped);
-      if (owner) return owner;
-      return direct; // Fall back so the legacy failure message still fires.
-    }
-    return undefined;
-  }
+    if (!direct) return undefined;
+    // `direct` may not be an item itself (e.g. `toaster`): try the reverse-target map, and fall
+    // back to `direct` so the missing-dependency failure still names it.
+    if (descriptors.has(direct)) return direct;
+    return targetToItemName.get(stripped) ?? direct;
+  };
+}
 
-  for (const [name, descriptor] of descriptors) {
+/** The package an external import specifier names: `@scope/pkg` or `pkg`, without the subpath. */
+const packageName = (specifier: string): string | undefined =>
+  specifier.startsWith("@") ? specifier.split("/").slice(0, 2).join("/") : specifier.split("/")[0];
+
+const isLocalSpecifier = (specifier: string): boolean =>
+  specifier.startsWith("@/") || specifier.startsWith(".") || specifier.startsWith("/");
+
+interface ItemContext {
+  name: string;
+  registryDependencies: Set<string>;
+  resolveDependency: (specifier: string) => string | undefined;
+  usedPackages: Set<string>;
+}
+
+function checkImport(item: ItemContext, specifier: string): void {
+  const builtFile = `registry/r/${item.name}.json`;
+  if (specifier.startsWith("..")) {
+    addFailure(builtFile, `contains consumer-unsafe relative import "${specifier}"`);
+    return;
+  }
+  if (specifier.endsWith(".js")) {
+    addFailure(builtFile, `contains source ESM extension import "${specifier}"`);
+  }
+  if (isLocalSpecifier(specifier)) {
+    const dependency = item.resolveDependency(specifier);
+    if (dependency && dependency !== item.name && !item.registryDependencies.has(dependency)) {
+      addFailure(
+        `${item.name}.json`,
+        `imports ${specifier} but registryDependencies is missing "${dependency}"`,
+      );
+    }
+    return;
+  }
+  const pkg = packageName(specifier);
+  if (pkg && !BUILTIN_RUNTIMES.has(pkg)) item.usedPackages.add(pkg);
+}
+
+function checkBuiltImports(
+  descriptor: RegistryDescriptor,
+  built: RegistryDescriptor,
+  resolveDependency: (specifier: string) => string | undefined,
+): void {
+  const item: ItemContext = {
+    name: descriptor.name,
+    registryDependencies: new Set(descriptor.registryDependencies ?? []),
+    resolveDependency,
+    usedPackages: new Set(),
+  };
+  for (const file of built.files) {
+    if (!file.content) {
+      addFailure(`registry/r/${item.name}.json`, `file ${file.path} is missing inlined content`);
+      continue;
+    }
+    for (const specifier of importSpecifiers(file.content)) checkImport(item, specifier);
+  }
+  const declaredPackages = new Set(descriptor.dependencies ?? []);
+  for (const pkg of item.usedPackages) {
+    if (!declaredPackages.has(pkg)) {
+      addFailure(`${item.name}.json`, `imports "${pkg}" but dependencies array is missing it`);
+    }
+  }
+}
+
+function checkKnownDependencies(
+  descriptor: RegistryDescriptor,
+  descriptors: Map<string, RegistryDescriptor>,
+): void {
+  for (const dependency of descriptor.registryDependencies ?? []) {
+    if (!descriptors.has(dependency) && !dependency.startsWith("http")) {
+      addFailure(`${descriptor.name}.json`, `unknown registryDependency "${dependency}"`);
+    }
+  }
+}
+
+/**
+ * Drift guard (M-D): every `@/lib/<x>` or `@/components/<layer>/<x>` import in a built item must be
+ * declared in registryDependencies, or `shadcn add` ships a consumer an unresolvable import. Added
+ * after a skeleton bug slipped past.
+ */
+function checkLayerImports(descriptor: RegistryDescriptor, built: RegistryDescriptor): void {
+  const declared = new Set(
+    (descriptor.registryDependencies ?? []).map(
+      (d) =>
+        d
+          .split("/")
+          .pop()
+          ?.replace(/\.json$/, "") ?? d,
+    ),
+  );
+  for (const file of built.files ?? []) {
+    if (!file.content) continue;
+    for (const spec of importSpecifiers(file.content)) {
+      const m = spec.match(/^@\/(?:lib|components\/(?:primitives|composites))\/([a-z0-9-]+)/);
+      if (m?.[1] && m[1] !== descriptor.name && !declared.has(m[1])) {
+        addFailure(
+          `${descriptor.name}.json`,
+          `imports "@/.../${m[1]}" but registryDependencies is missing "${m[1]}"`,
+        );
+      }
+    }
+  }
+}
+
+/** The generated item for each descriptor; a missing one is reported and left out. */
+async function readBuiltItems(
+  descriptors: Map<string, RegistryDescriptor>,
+): Promise<Map<string, RegistryDescriptor>> {
+  const builtItems = new Map<string, RegistryDescriptor>();
+  for (const name of descriptors.keys()) {
     const builtPath = join(OUT_DIR, `${name}.json`);
     if (!existsSync(builtPath)) {
       addFailure(`${name}.json`, `missing generated registry/r/${name}.json`);
       continue;
     }
-
-    const built = await readJson<RegistryDescriptor>(builtPath);
-    const dependencySet = new Set(descriptor.registryDependencies ?? []);
-    const declaredPackages = new Set(descriptor.dependencies ?? []);
-    const usedPackages = new Set<string>();
-
-    for (const file of built.files) {
-      if (!file.content) {
-        addFailure(`registry/r/${name}.json`, `file ${file.path} is missing inlined content`);
-        continue;
-      }
-
-      for (const specifier of importSpecifiers(file.content)) {
-        if (specifier.startsWith("..")) {
-          addFailure(
-            `registry/r/${name}.json`,
-            `contains consumer-unsafe relative import "${specifier}"`,
-          );
-          continue;
-        }
-        if (specifier.endsWith(".js")) {
-          addFailure(
-            `registry/r/${name}.json`,
-            `contains source ESM extension import "${specifier}"`,
-          );
-        }
-
-        if (specifier.startsWith("@/") || specifier.startsWith(".") || specifier.startsWith("/")) {
-          const dependencyName = resolveDependencyName(specifier);
-          if (dependencyName && dependencyName !== name && !dependencySet.has(dependencyName)) {
-            addFailure(
-              `${name}.json`,
-              `imports ${specifier} but registryDependencies is missing "${dependencyName}"`,
-            );
-          }
-          continue;
-        }
-
-        // External package import — extract package name (handle @scope/pkg/subpath).
-        const pkg = specifier.startsWith("@")
-          ? specifier.split("/").slice(0, 2).join("/")
-          : specifier.split("/")[0];
-        if (!pkg || BUILTIN_RUNTIMES.has(pkg)) continue;
-        usedPackages.add(pkg);
-      }
-    }
-
-    for (const pkg of usedPackages) {
-      if (!declaredPackages.has(pkg)) {
-        addFailure(`${name}.json`, `imports "${pkg}" but dependencies array is missing it`);
-      }
-    }
+    builtItems.set(name, await readJson<RegistryDescriptor>(builtPath));
   }
+  return builtItems;
+}
 
-  const fixtureRoot = await mkdtemp(join(tmpdir(), "loopscale-registry-"));
-  try {
-    for (const descriptor of descriptors.values()) {
-      const built = await readJson<RegistryDescriptor>(join(OUT_DIR, `${descriptor.name}.json`));
-      await copyBuiltItemIntoFixture(built, fixtureRoot);
-    }
+async function main(): Promise<void> {
+  const descriptors = await readDescriptors();
+  checkIndex(await readJson<RegistryIndex>(join(REGISTRY_DIR, "index.json")), descriptors);
 
-    for (const descriptor of descriptors.values()) {
-      for (const dependency of descriptor.registryDependencies ?? []) {
-        if (!descriptors.has(dependency) && !dependency.startsWith("http")) {
-          addFailure(`${descriptor.name}.json`, `unknown registryDependency "${dependency}"`);
-        }
-      }
-    }
-
-    // Drift guard (M-D): every `@/lib/<x>` or `@/components/<layer>/<x>` import in a
-    // built item MUST be declared in registryDependencies — else `shadcn add` ships a
-    // consumer with an unresolvable import. Added after a skeleton bug slipped past.
-    for (const descriptor of descriptors.values()) {
-      const built = await readJson<RegistryDescriptor>(join(OUT_DIR, `${descriptor.name}.json`));
-      const declared = new Set(
-        (descriptor.registryDependencies ?? []).map(
-          (d) =>
-            d
-              .split("/")
-              .pop()
-              ?.replace(/\.json$/, "") ?? d,
-        ),
-      );
-      for (const file of built.files ?? []) {
-        if (!file.content) continue;
-        for (const spec of importSpecifiers(file.content)) {
-          const m = spec.match(/^@\/(?:lib|components\/(?:primitives|composites))\/([a-z0-9-]+)/);
-          if (m?.[1] && m[1] !== descriptor.name && !declared.has(m[1])) {
-            addFailure(
-              `${descriptor.name}.json`,
-              `imports "@/.../${m[1]}" but registryDependencies is missing "${m[1]}"`,
-            );
-          }
-        }
-      }
-    }
-  } finally {
-    await rm(fixtureRoot, { recursive: true, force: true });
+  const builtItems = await readBuiltItems(descriptors);
+  const resolveDependency = dependencyResolver(descriptors);
+  for (const [name, built] of builtItems) {
+    checkBuiltImports(descriptors.get(name) as RegistryDescriptor, built, resolveDependency);
+  }
+  for (const descriptor of descriptors.values()) checkKnownDependencies(descriptor, descriptors);
+  for (const [name, built] of builtItems) {
+    checkLayerImports(descriptors.get(name) as RegistryDescriptor, built);
   }
 
   if (failures.length > 0) {
