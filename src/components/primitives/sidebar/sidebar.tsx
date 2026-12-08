@@ -152,6 +152,40 @@ type ItemAsChildProps = ItemBaseProps &
  */
 type ItemProps = ItemButtonProps | ItemAnchorProps | ItemAsChildProps;
 
+/** The leading icon of an item, in the item's state. Every branch of `Sidebar.Item` renders it. */
+function ItemIcon({
+  icon: Icon,
+  active,
+}: { icon: ItemBaseProps["icon"]; active: ItemBaseProps["active"] }) {
+  if (!Icon) return null;
+  return (
+    <Icon
+      className={cn(
+        "size-4 shrink-0",
+        active ? "text-primary" : "text-muted-foreground group-hover:text-foreground",
+      )}
+    />
+  );
+}
+
+/** The trailing count badge of an item, in the item's state. Absent when no count is given. */
+function ItemCount({
+  count,
+  active,
+}: { count: ItemBaseProps["count"]; active: ItemBaseProps["active"] }) {
+  if (count === undefined) return null;
+  return (
+    <span
+      className={cn(
+        "ml-auto rounded-full px-1.5 py-0.5 font-mono text-label",
+        active ? "bg-primary text-primary-foreground" : "bg-muted-foreground/15",
+      )}
+    >
+      {count}
+    </span>
+  );
+}
+
 /**
  * Sidebar.Item — single nav row. Renders as <button> by default; pass `as="a"` + `href`
  * to render an anchor for routing.
@@ -174,25 +208,9 @@ const Item = forwardRef<HTMLElement, ItemProps>(
 
     const content = (
       <>
-        {Icon ? (
-          <Icon
-            className={cn(
-              "size-4 shrink-0",
-              active ? "text-primary" : "text-muted-foreground group-hover:text-foreground",
-            )}
-          />
-        ) : null}
+        <ItemIcon icon={Icon} active={active} />
         <span className="flex-1 truncate text-left">{children}</span>
-        {count !== undefined ? (
-          <span
-            className={cn(
-              "ml-auto rounded-full px-1.5 py-0.5 font-mono text-label",
-              active ? "bg-primary text-primary-foreground" : "bg-muted-foreground/15",
-            )}
-          >
-            {count}
-          </span>
-        ) : null}
+        <ItemCount count={count} active={active} />
       </>
     );
 
@@ -208,25 +226,9 @@ const Item = forwardRef<HTMLElement, ItemProps>(
           aria-current={active ? "page" : undefined}
           {...props}
         >
-          {Icon ? (
-            <Icon
-              className={cn(
-                "size-4 shrink-0",
-                active ? "text-primary" : "text-muted-foreground group-hover:text-foreground",
-              )}
-            />
-          ) : null}
+          <ItemIcon icon={Icon} active={active} />
           <Slottable>{children}</Slottable>
-          {count !== undefined ? (
-            <span
-              className={cn(
-                "ml-auto rounded-full px-1.5 py-0.5 font-mono text-label",
-                active ? "bg-primary text-primary-foreground" : "bg-muted-foreground/15",
-              )}
-            >
-              {count}
-            </span>
-          ) : null}
+          <ItemCount count={count} active={active} />
         </Slot>
       );
     }

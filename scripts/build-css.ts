@@ -74,15 +74,17 @@ function resolveTailwindCli(): string {
 async function main(): Promise<void> {
   await mkdir(DIST, { recursive: true });
 
-  for (const [from, to] of STATIC_CSS) {
+  // Every source is checked before any copy starts, so a missing one fails the build with nothing
+  // half-written; the copies are independent and run together.
+  for (const [from] of STATIC_CSS) {
     const source = join(SRC, from);
     if (!existsSync(source)) {
       // Loud, not skipped: a missing source here is how the assets went missing in the first place,
       // and a build that quietly ships six of seven files is the same defect one file smaller.
       throw new Error(`[build-css] missing source asset: ${source}`);
     }
-    await copyFile(source, join(DIST, to));
   }
+  await Promise.all(STATIC_CSS.map(([from, to]) => copyFile(join(SRC, from), join(DIST, to))));
 
   // The woff2 files live at `dist/fonts/` because `fonts.css` refers to them as `./fonts/…` — the
   // relative URL has to resolve inside the consumer's `node_modules/@getloopscale/ui/dist/` tree.
@@ -90,9 +92,8 @@ async function main(): Promise<void> {
   if (existsSync(fontsSrc)) {
     const fontsDist = join(DIST, "fonts");
     await mkdir(fontsDist, { recursive: true });
-    for (const entry of await readdir(fontsSrc)) {
-      await copyFile(join(fontsSrc, entry), join(fontsDist, entry));
-    }
+    const entries = await readdir(fontsSrc);
+    await Promise.all(entries.map((entry) => copyFile(join(fontsSrc, entry), join(fontsDist, entry))));
   }
 
   const result = spawnSync(
