@@ -81,68 +81,17 @@ export function buildLayeredGraph(
   selectedId?: string,
   cap = GRAPH_NODE_CAP,
 ): LayeredGraph {
-  // Dedup by id (a malformed tree may repeat a span) — first occurrence wins.
-  const seenIds = new Set<string>();
-  const all = flattenAll(root).filter((s) => {
-    if (seenIds.has(s.id)) return false;
-    seenIds.add(s.id);
-    return true;
-  });
+  const all = uniqueSpans(root);
   const count = all.length;
   if (count > cap) {
     return { nodes: [], edges: [], width: 0, height: 0, truncated: true, count };
   }
   const byId = new Map(all.map((s) => [s.id, s]));
-
-  // Effective parent: valid, non-self, present — else the root.
-  const parentOf = new Map<string, string>();
-  const childrenOf = new Map<string, string[]>();
-  for (const s of all) {
-    if (s.id === root.id) continue;
-    const p = s.parentId;
-    const eff = p != null && p !== s.id && byId.has(p) ? p : root.id;
-    parentOf.set(s.id, eff);
-    let bucket = childrenOf.get(eff);
-    if (!bucket) {
-      bucket = [];
-      childrenOf.set(eff, bucket);
-    }
-    bucket.push(s.id);
-  }
-
-  // BFS from root → depth + order, with a visited guard (cycle-safe).
-  const depthOf = new Map<string, number>();
-  const orderOf = new Map<string, number>();
-  const perDepth = new Map<number, number>();
-  const visited = new Set<string>([root.id]);
-  const queue: Array<{ id: string; depth: number }> = [{ id: root.id, depth: 0 }];
-  let maxDepth = 0;
-  while (queue.length > 0) {
-    const item = queue.shift();
-    if (!item) break;
-    const order = perDepth.get(item.depth) ?? 0;
-    perDepth.set(item.depth, order + 1);
-    depthOf.set(item.id, item.depth);
-    orderOf.set(item.id, order);
-    maxDepth = Math.max(maxDepth, item.depth);
-    for (const child of childrenOf.get(item.id) ?? []) {
-      if (visited.has(child)) continue;
-      visited.add(child);
-      queue.push({ id: child, depth: item.depth + 1 });
-    }
-  }
-
-  // Re-attach any node BFS never reached (cycle excluding the root) under the
-  // root at depth 1 — an honest degraded view, shown + connected, never piled.
-  for (const s of all) {
-    if (depthOf.has(s.id)) continue;
-    const order = perDepth.get(1) ?? 0;
-    perDepth.set(1, order + 1);
-    depthOf.set(s.id, 1);
-    orderOf.set(s.id, order);
-    parentOf.set(s.id, root.id);
-    maxDepth = Math.max(maxDepth, 1);
-  }
+  const { parentOf, childrenOf } = effectiveParents(all, root.id, byId);
+  const layers = layerFromRoot(root.id, childrenOf);
+  reattachUnreached(all, root.id, layers, parentOf);
+  const { depthOf, orderOf, perDepth } = layers;
+  const maxDepth = layers.maxDepth;
 
   const pathSet = new Set(computePath(root.id, selectedId, parentOf, depthOf, byId));
 
@@ -172,6 +121,89 @@ export function buildLayeredGraph(
   const width = Math.max(1, ...Array.from(perDepth.values())) * NODE_X_GAP;
   const height = (maxDepth + 1) * NODE_Y_GAP;
   return { nodes, edges, width, height, truncated: false, count };
+}
+
+/** Every span of the tree once, by id; a malformed tree may repeat a span and the first wins. */
+function uniqueSpans(root: TraceSpan): TraceSpan[] {
+  const seenIds = new Set<string>();
+  return flattenAll(root).filter((s) => {
+    if (seenIds.has(s.id)) return false;
+    seenIds.add(s.id);
+    return true;
+  });
+}
+
+/** Effective parent of each span: its `parentId` when valid, not itself and present, else the root. */
+function effectiveParents(
+  all: TraceSpan[],
+  rootId: string,
+  byId: Map<string, TraceSpan>,
+): { parentOf: Map<string, string>; childrenOf: Map<string, string[]> } {
+  const parentOf = new Map<string, string>();
+  const childrenOf = new Map<string, string[]>();
+  for (const s of all) {
+    if (s.id === rootId) continue;
+    const p = s.parentId;
+    const eff = p != null && p !== s.id && byId.has(p) ? p : rootId;
+    parentOf.set(s.id, eff);
+    const bucket = childrenOf.get(eff) ?? [];
+    if (bucket.length === 0) childrenOf.set(eff, bucket);
+    bucket.push(s.id);
+  }
+  return { parentOf, childrenOf };
+}
+
+interface Layers {
+  depthOf: Map<string, number>;
+  orderOf: Map<string, number>;
+  perDepth: Map<number, number>;
+  maxDepth: number;
+}
+
+function place(layers: Layers, id: string, depth: number): void {
+  const order = layers.perDepth.get(depth) ?? 0;
+  layers.perDepth.set(depth, order + 1);
+  layers.depthOf.set(id, depth);
+  layers.orderOf.set(id, order);
+  layers.maxDepth = Math.max(layers.maxDepth, depth);
+}
+
+/** BFS from the root: depth and order within the depth, with a visited guard (cycle-safe). */
+function layerFromRoot(rootId: string, childrenOf: Map<string, string[]>): Layers {
+  const layers: Layers = {
+    depthOf: new Map(),
+    orderOf: new Map(),
+    perDepth: new Map(),
+    maxDepth: 0,
+  };
+  const visited = new Set<string>([rootId]);
+  const queue: Array<{ id: string; depth: number }> = [{ id: rootId, depth: 0 }];
+  for (let item = queue.shift(); item; item = queue.shift()) {
+    place(layers, item.id, item.depth);
+    for (const child of childrenOf.get(item.id) ?? []) {
+      if (visited.has(child)) continue;
+      visited.add(child);
+      queue.push({ id: child, depth: item.depth + 1 });
+    }
+  }
+  return layers;
+}
+
+/**
+ * Re-attach any node BFS never reached (a cycle that excludes the root) under the root at depth 1:
+ * an honest degraded view, shown and connected, never piled up.
+ */
+function reattachUnreached(
+  all: TraceSpan[],
+  rootId: string,
+  layers: Layers,
+  parentOf: Map<string, string>,
+): void {
+  for (const s of all) {
+    if (layers.depthOf.has(s.id)) continue;
+    place(layers, s.id, 1);
+    parentOf.set(s.id, rootId);
+  }
 }
 
 /** The ancestor chain root→selected; with no selection, root→deepest-leaf (BFS-order tie-break). */

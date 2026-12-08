@@ -147,6 +147,27 @@ interface ModeSwitcherProps extends Omit<HTMLAttributes<HTMLDivElement>, "onChan
 }
 
 /**
+ * The option a radiogroup key moves to (WAI-ARIA: arrows wrap, Home and End jump), or null for a
+ * key the group does not handle.
+ */
+function rovingIndex(key: string, current: number, count: number): number | null {
+  switch (key) {
+    case "ArrowRight":
+    case "ArrowDown":
+      return (current + 1) % count;
+    case "ArrowLeft":
+    case "ArrowUp":
+      return (current - 1 + count) % count;
+    case "Home":
+      return 0;
+    case "End":
+      return count - 1;
+    default:
+      return null;
+  }
+}
+
+/**
  * TopNav.ModeSwitcher — segmented control (Chat / Code / Infra).
  *
  * ARIA semantics: `role="radiogroup"` + `role="radio"` per option, with roving
@@ -161,17 +182,7 @@ const ModeSwitcher = forwardRef<HTMLDivElement, ModeSwitcherProps>(
     const handleKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
       if (!onChange || options.length === 0) return;
       const idx = options.findIndex((o) => o.value === value);
-      const current = idx >= 0 ? idx : 0;
-      let nextIdx: number | null = null;
-      if (e.key === "ArrowRight" || e.key === "ArrowDown") {
-        nextIdx = (current + 1) % options.length;
-      } else if (e.key === "ArrowLeft" || e.key === "ArrowUp") {
-        nextIdx = (current - 1 + options.length) % options.length;
-      } else if (e.key === "Home") {
-        nextIdx = 0;
-      } else if (e.key === "End") {
-        nextIdx = options.length - 1;
-      }
+      const nextIdx = rovingIndex(e.key, idx >= 0 ? idx : 0, options.length);
       if (nextIdx === null) return;
       e.preventDefault();
       const target = options[nextIdx];
