@@ -8,13 +8,15 @@ name: CI
 # The steps below are the same ones `pnpm` exposes locally, in the same order, so a green run here
 # means exactly what a clean local run means — no CI-only variant to keep in sync.
 
+# No push trigger on workspace: every workspace commit reaches develop through a pull request,
+# which runs this same job, so a workspace push run tested the same commit twice. The push to
+# develop and main still runs it on the merge commit.
 on:
   pull_request:
   push:
     branches:
       - main
       - develop
-      - workspace
 
 permissions:
   contents: read
