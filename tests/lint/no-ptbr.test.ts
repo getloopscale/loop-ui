@@ -1,6 +1,8 @@
 /**
  * Lint test — the codebase is English-only. Bans Portuguese in source and
- * tests: identifiers, comments, JSDoc and string literals alike.
+ * tests: identifiers, string and template literals, and JSX text. Comments and
+ * JSDoc are documentation, and no test reads documentation, so they are out of
+ * scope: the TypeScript parser drops them as trivia before the gate sees a token.
  *
  * Why this is a gate and not a style preference:
  *
@@ -36,6 +38,7 @@
 import type { Dirent } from "node:fs";
 import { readFile, readdir } from "node:fs/promises";
 import { join, relative, sep } from "node:path";
+import ts from "typescript";
 import { describe, expect, it } from "vitest";
 
 const REPO_ROOT = join(__dirname, "..", "..");
@@ -340,18 +343,47 @@ function classifyLine(line: string): Pick<Offender, "tier" | "words"> | undefine
   return undefined;
 }
 
-/** Whole-line comments are documentation, which no test reads; code lines are still scanned. */
-const COMMENT_LINE = /^\s*(?:\/\/|\/\*|\*)/;
+/**
+ * The text of every node a parser proves is not a comment: identifiers, string and
+ * template literals, and JSX text. Comments are trivia to the TypeScript parser and
+ * never become nodes, so nothing here can read one.
+ */
+function codeTexts(rel: string, text: string): { line: number; text: string }[] {
+  const kind = rel.endsWith(".tsx") || rel.endsWith(".jsx") ? ts.ScriptKind.TSX : ts.ScriptKind.TS;
+  const source = ts.createSourceFile(rel, text, ts.ScriptTarget.Latest, true, kind);
+  const out: { line: number; text: string }[] = [];
+  const visit = (node: ts.Node): void => {
+    if (
+      ts.isIdentifier(node) ||
+      ts.isPrivateIdentifier(node) ||
+      ts.isStringLiteral(node) ||
+      ts.isNoSubstitutionTemplateLiteral(node) ||
+      ts.isTemplateHead(node) ||
+      ts.isTemplateMiddle(node) ||
+      ts.isTemplateTail(node) ||
+      ts.isJsxText(node)
+    ) {
+      const start = source.getLineAndCharacterOfPosition(node.getStart(source)).line + 1;
+      node.text.split("\n").forEach((part, i) => out.push({ line: start + i, text: part }));
+    }
+    ts.forEachChild(node, visit);
+  };
+  visit(source);
+  return out;
+}
 
 function scanText(rel: string, text: string): Offender[] {
   const offenders: Offender[] = [];
+  const seen = new Set<string>();
 
-  text.split("\n").forEach((line, index) => {
-    if (COMMENT_LINE.test(line)) return;
-    const hit = classifyLine(line);
-    if (hit === undefined) return;
-    offenders.push({ file: rel, line: index + 1, ...hit, text: line.trim().slice(0, 120) });
-  });
+  for (const { line, text: part } of codeTexts(rel, text)) {
+    const hit = classifyLine(part);
+    if (hit === undefined) continue;
+    const key = `${line}:${hit.words.join(",")}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    offenders.push({ file: rel, line, ...hit, text: part.trim().slice(0, 120) });
+  }
 
   return offenders;
 }
@@ -390,6 +422,17 @@ async function collectOffenders(): Promise<Offender[]> {
 const SWEEP_TIMEOUT_MS = 120_000;
 
 describe("codebase is English-only (no PT-BR)", () => {
+  it("reads string literals and JSX text, never comments", () => {
+    const src = [
+      "// isso nao existe mais",
+      "/** a funcao devolve o arquivo */",
+      'const hint = "isso nao existe mais";',
+      "const el = <p>o arquivo nao existe</p>;",
+    ].join("\n");
+    const lines = scanText("src/x.tsx", src).map((o) => o.line);
+    expect(lines).toEqual([3, 4]);
+  });
+
   it(
     "packages source and tests carry no Portuguese",
     async () => {
