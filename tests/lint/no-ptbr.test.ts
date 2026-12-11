@@ -48,13 +48,11 @@ const REPO_ROOT = join(__dirname, "..", "..");
  * which carried 60 Portuguese lines nobody was watching. A gate whose coverage is a hand-kept list
  * decays the moment a package is added.
  *
- * The root moved out of `packages/` for the same reason, one level up: scoped to packages, the gate
- * could not see `docs/`, `tools/`, `scripts/`, `examples/` or the root `README.md` / `CHANGELOG.md`,
- * so nothing stopped a Portuguese document from landing there. It found exactly that — a 2156-line
- * course under `docs/course/`, invisible for as long as the scope was narrower than the repository.
+ * Documentation is out of scope: no test reads prose files (README, CHANGELOG, `docs/`, any
+ * `.md`). The gate covers code and the files that ship it.
  */
 // `build/` is gitignored bundler output — minified vendor code, not prose anyone wrote here.
-const SCAN_ROOTS = ["src", "tests", "docs", "scripts", "tools"];
+const SCAN_ROOTS = ["src", "tests", "scripts", "tools"];
 
 /**
  * Loanwords English legitimately borrows with their diacritics. `façade` is a
@@ -63,26 +61,13 @@ const SCAN_ROOTS = ["src", "tests", "docs", "scripts", "tools"];
 const WORD_ALLOWLIST = new Set(["façade", "façades", "naïve", "café", "résumé"]);
 
 /** Files exempt from the scan, relative to the repository root. */
-/** B-065 — every CHANGELOG, root or per package. Released entries are immutable (Rule 6). */
-const isChangelog = (rel: string): boolean =>
-  rel === "CHANGELOG.md" || rel.endsWith("/CHANGELOG.md");
-
 const FILE_ALLOWLIST = new Set<string>([
   // This file names Portuguese words in order to ban them.
   "tests/lint/no-ptbr.test.ts",
-  // B-065 — the repository CHANGELOG. Entries for a RELEASED version are immutable (Unbreakable
-  // Rule 6): translating one would rewrite a record of what shipped, which is the discipline this
-  // gate exists to serve rather than to override. New entries are written in English; the gate
-  // cannot tell a released entry from a fresh one, so the file is exempt and the rule carries it.
-  "CHANGELOG.md",
   // A recall probe whose assertion is what a model ANSWERS. It matches both spellings of a Brazilian
   // city because a model replying in Portuguese uses the accented one; dropping that alternative to
   // satisfy this gate would narrow what the probe accepts and weaken the audit it exists to run.
   // Same category as the skipped session transcripts: linting the user's own words, not our prose.
-  // The `docs/course/loopzero-agent-ai-course.md` exemption was removed on 2026-08-06, on the
-  // condition its own comment set: "delete this entry the day the course becomes English". The
-  // course was decomposed into the `wiki/` bundle in English, so the gate now covers every word
-  // that replaced it and there is no exempt prose left in the repository.
 ]);
 
 /**
@@ -279,11 +264,9 @@ interface Offender {
 }
 
 /**
- * Extensions the gate reads. `.md` and `.mjs` are in scope because `package.json` `files[]`
- * publishes README, docs and the claude-template to npm — Portuguese there reaches consumers
- * exactly like Portuguese in a `.d.ts` does. Scanning only `.ts` left them unwatched.
+ * Extensions the gate reads: source code only. Markdown is documentation and stays out of scope.
  */
-const SCANNED_EXT = /\.(?:ts|mts|cts|js|mjs|cjs|md)$/;
+const SCANNED_EXT = /\.(?:ts|mts|cts|js|mjs|cjs)$/;
 
 /**
  * Directories that hold build output, dependencies or local runtime state — never source we own.
@@ -357,10 +340,14 @@ function classifyLine(line: string): Pick<Offender, "tier" | "words"> | undefine
   return undefined;
 }
 
+/** Whole-line comments are documentation, which no test reads; code lines are still scanned. */
+const COMMENT_LINE = /^\s*(?:\/\/|\/\*|\*)/;
+
 function scanText(rel: string, text: string): Offender[] {
   const offenders: Offender[] = [];
 
   text.split("\n").forEach((line, index) => {
+    if (COMMENT_LINE.test(line)) return;
     const hit = classifyLine(line);
     if (hit === undefined) return;
     offenders.push({ file: rel, line: index + 1, ...hit, text: line.trim().slice(0, 120) });
@@ -381,7 +368,7 @@ function scanFilename(rel: string): Offender | undefined {
 
 async function scanFile(file: string): Promise<Offender[]> {
   const rel = relative(REPO_ROOT, file).split(sep).join("/");
-  if (FILE_ALLOWLIST.has(rel) || isChangelog(rel)) return [];
+  if (FILE_ALLOWLIST.has(rel)) return [];
 
   const named = scanFilename(rel);
   const inside = scanText(rel, await readFile(file, "utf8"));

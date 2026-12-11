@@ -9,7 +9,6 @@
  *
  * A number a human has to remember to update is a number that goes stale. This derives both the
  * counts and the list from the directories, so the README is wrong only if the filesystem is.
- * `scripts/sync-readme.test.ts` fails when the file drifts from what this would write.
  */
 import { readFile, readdir, writeFile } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
