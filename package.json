@@ -17,13 +17,13 @@
     "loopscale",
     "loopscale"
   ],
-  "homepage": "https://github.com/getloopscale/ui#readme",
+  "homepage": "https://github.com/getloopscale/loop-ui#readme",
   "bugs": {
-    "url": "https://github.com/getloopscale/ui/issues"
+    "url": "https://github.com/getloopscale/loop-ui/issues"
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/getloopscale/ui.git"
+    "url": "git+https://github.com/getloopscale/loop-ui.git"
   },
   "publishConfig": {
     "access": "public",
@@ -64,12 +64,11 @@
     "test": "vitest run",
     "test:run": "vitest run",
     "build": "tsup && tsc -p tsconfig.dts.json && pnpm run build:css",
-    "prepublishOnly": "npm run build",
+    "prepublishOnly": "node scripts/refuse-local-publish.mjs && npm run build",
     "registry:build": "tsx scripts/build-registry.ts",
     "registry:validate": "tsx scripts/validate-registry.ts",
     "changeset": "changeset",
     "version-packages": "changeset version && pnpm run sync:readme",
-    "release": "pnpm run build && changeset publish",
     "sync:readme": "tsx scripts/sync-readme.ts",
     "prepare": "git config core.hooksPath .githooks 2>/dev/null || true",
     "build:css": "tsx scripts/build-css.ts"
