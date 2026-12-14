@@ -119,29 +119,28 @@ const PinInput = forwardRef<HTMLDivElement, PinInputProps>(
       }
     }
 
+    /** Focuses a slot when it exists; a move past either end does nothing. */
+    function focusSlot(slot: number) {
+      if (slot >= 0 && slot < length) inputRefs.current[slot]?.focus();
+    }
+
+    function handleBackspace(slot: number) {
+      if ((value[slot] ?? "") === "") {
+        // Move focus back if current is empty
+        focusSlot(slot - 1);
+      } else {
+        // Clear current slot, stay focused
+        commit(`${value.slice(0, slot)}${value.slice(slot + 1)}`);
+      }
+    }
+
     function handleKeyDown(slot: number, e: KeyboardEvent<HTMLInputElement>) {
       if (disabled) return;
-      const slotChar = value[slot] ?? "";
-
-      if (e.key === "Backspace") {
-        if (slotChar === "") {
-          // Move focus back if current is empty
-          if (slot > 0) {
-            inputRefs.current[slot - 1]?.focus();
-          }
-        } else {
-          // Clear current slot, stay focused
-          const next = `${value.slice(0, slot)}${value.slice(slot + 1)}`;
-          commit(next);
-        }
-        e.preventDefault();
-      } else if (e.key === "ArrowLeft") {
-        if (slot > 0) inputRefs.current[slot - 1]?.focus();
-        e.preventDefault();
-      } else if (e.key === "ArrowRight") {
-        if (slot < length - 1) inputRefs.current[slot + 1]?.focus();
-        e.preventDefault();
-      }
+      if (e.key === "Backspace") handleBackspace(slot);
+      else if (e.key === "ArrowLeft") focusSlot(slot - 1);
+      else if (e.key === "ArrowRight") focusSlot(slot + 1);
+      else return;
+      e.preventDefault();
     }
 
     function handlePaste(slot: number, e: ClipboardEvent<HTMLInputElement>) {

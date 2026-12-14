@@ -55,6 +55,16 @@ interface ProjectCardProps extends HTMLAttributes<HTMLAnchorElement | HTMLDivEle
   detailed?: boolean;
 }
 
+const statusLabel: Record<DeploymentStatus, string> = {
+  live: "Live",
+  building: "Building",
+  deploying: "Deploying",
+  queued: "Queued",
+  failed: "Failed",
+  idle: "Idle",
+  cancelled: "Cancelled",
+};
+
 /**
  * ProjectCard — surface for a project in a project listing.
  *
@@ -87,19 +97,7 @@ const ProjectCard = forwardRef<HTMLElement, ProjectCardProps>(
           </div>
           <Badge variant={statusToVariant[project.status]}>
             <Badge.Dot tone={statusToDotTone[project.status]} pulse={isAnimated} />
-            {project.status === "live"
-              ? "Live"
-              : project.status === "building"
-                ? "Building"
-                : project.status === "deploying"
-                  ? "Deploying"
-                  : project.status === "queued"
-                    ? "Queued"
-                    : project.status === "failed"
-                      ? "Failed"
-                      : project.status === "idle"
-                        ? "Idle"
-                        : "Cancelled"}
+            {statusLabel[project.status]}
           </Badge>
         </div>
 

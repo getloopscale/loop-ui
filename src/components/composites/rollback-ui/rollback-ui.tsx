@@ -31,8 +31,50 @@ interface RollbackUIProps extends HTMLAttributes<HTMLDivElement> {
   onRollback?: (targetId: string) => void | Promise<void>;
 }
 
+interface RollbackActionProps {
+  targetId: string;
+  isCurrent: boolean;
+  isConfirming: boolean;
+  isPending: boolean;
+  onAsk: (id: string | null) => void;
+  onConfirm: (id: string) => void;
+}
+
+/** The row's action: nothing for the current version, the confirm pair while asking, else "Roll back". */
+function RollbackAction({
+  targetId,
+  isCurrent,
+  isConfirming,
+  isPending,
+  onAsk,
+  onConfirm,
+}: RollbackActionProps) {
+  if (isCurrent) return <div />;
+  if (!isConfirming) {
+    return (
+      <div>
+        <Button size="sm" variant="secondary" onClick={() => onAsk(targetId)}>
+          <ArrowDownLeft /> Roll back
+        </Button>
+      </div>
+    );
+  }
+  return (
+    <div>
+      <div className="flex items-center gap-1">
+        <Button size="sm" variant="ghost" onClick={() => onAsk(null)} disabled={isPending}>
+          Cancel
+        </Button>
+        <Button size="sm" onClick={() => onConfirm(targetId)} disabled={isPending}>
+          <RotateCcw /> Confirm rollback
+        </Button>
+      </div>
+    </div>
+  );
+}
+
 /**
- * RollbackUI — instant rollback selector showing recent versions.
+ * RollbackUI: instant rollback selector showing recent versions.
  *
  * The current deploy is marked, every other version offers a "Roll back" button.
  * On select, the row enters confirm state (Confirm / Cancel buttons inline) before
@@ -108,27 +150,14 @@ const RollbackUI = forwardRef<HTMLDivElement, RollbackUIProps>(
                     {target.commitMessage} · {target.deployedAt}
                   </p>
                 </div>
-                <div>
-                  {isCurrent ? null : isConfirming ? (
-                    <div className="flex items-center gap-1">
-                      <Button
-                        size="sm"
-                        variant="ghost"
-                        onClick={() => setConfirmId(null)}
-                        disabled={isPending}
-                      >
-                        Cancel
-                      </Button>
-                      <Button size="sm" onClick={() => trigger(target.id)} disabled={isPending}>
-                        <RotateCcw /> Confirm rollback
-                      </Button>
-                    </div>
-                  ) : (
-                    <Button size="sm" variant="secondary" onClick={() => setConfirmId(target.id)}>
-                      <ArrowDownLeft /> Roll back
-                    </Button>
-                  )}
-                </div>
+                <RollbackAction
+                  targetId={target.id}
+                  isCurrent={isCurrent}
+                  isConfirming={isConfirming}
+                  isPending={isPending}
+                  onAsk={setConfirmId}
+                  onConfirm={trigger}
+                />
               </li>
             );
           })}

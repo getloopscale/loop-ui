@@ -75,6 +75,43 @@ function computeDelta(a: TraceSpan, b: TraceSpan): AlignDelta {
   };
 }
 
+function alignRow(an: TraceSpan | undefined, bn: TraceSpan | undefined, depth: number): AlignRow {
+  const anchor = (an ?? bn) as TraceSpan;
+  const status: AlignRow["status"] = an && bn ? "matched" : an ? "only-in-a" : "only-in-b";
+  return {
+    key: anchor.name,
+    depth,
+    a: an,
+    b: bn,
+    status,
+    delta: an && bn ? computeDelta(an, bn) : undefined,
+  };
+}
+
+type ChildPair = [TraceSpan | undefined, TraceSpan | undefined];
+
+/**
+ * Pairs the children of two nodes by name (greedy, first unused), in the order the walk visits
+ * them: every child of `an` with its match or alone, then the unmatched children of `bn`.
+ * Self-loop children are skipped.
+ */
+function pairChildren(an: TraceSpan | undefined, bn: TraceSpan | undefined): ChildPair[] {
+  const aChildren = an?.children ?? [];
+  const bChildren = bn?.children ?? [];
+  const bUsed = new Set<number>();
+  const pairs: ChildPair[] = [];
+  for (const ac of aChildren) {
+    if (ac.id === an?.id) continue; // self-loop child
+    const j = bChildren.findIndex((bc, idx) => !bUsed.has(idx) && bc.name === ac.name);
+    if (j >= 0) bUsed.add(j);
+    pairs.push([ac, j >= 0 ? bChildren[j] : undefined]);
+  }
+  bChildren.forEach((bc, idx) => {
+    if (!bUsed.has(idx) && bc.id !== bn?.id) pairs.push([undefined, bc]);
+  });
+  return pairs;
+}
+
 /**
  * Align two span trees structurally, matching children by name (greedy,
  * first-unused). Produces a flat, depth-annotated row list: matched pairs
@@ -86,40 +123,14 @@ export function alignSpanTrees(a: TraceSpan, b: TraceSpan): AlignRow[] {
   const seen = new Set<string>();
 
   const walk = (an: TraceSpan | undefined, bn: TraceSpan | undefined, depth: number) => {
-    const anchor = an ?? bn;
-    if (!anchor) return;
+    if (!(an ?? bn)) return;
     // Cycle guard: never revisit a span id from either side.
     const guardId = `${an?.id ?? ""}|${bn?.id ?? ""}`;
     if (seen.has(guardId)) return;
     seen.add(guardId);
 
-    const status: AlignRow["status"] = an && bn ? "matched" : an ? "only-in-a" : "only-in-b";
-    rows.push({
-      key: anchor.name,
-      depth,
-      a: an,
-      b: bn,
-      status,
-      delta: an && bn ? computeDelta(an, bn) : undefined,
-    });
-
-    const aChildren = an?.children ?? [];
-    const bChildren = bn?.children ?? [];
-    const bUsed = new Set<number>();
-    for (const ac of aChildren) {
-      if (ac.id === an?.id) continue; // self-loop child
-      const j = bChildren.findIndex((bc, idx) => !bUsed.has(idx) && bc.name === ac.name);
-      if (j >= 0) {
-        bUsed.add(j);
-        walk(ac, bChildren[j], depth + 1);
-      } else {
-        walk(ac, undefined, depth + 1);
-      }
-    }
-    for (let idx = 0; idx < bChildren.length; idx++) {
-      if (!bUsed.has(idx) && bChildren[idx]?.id !== bn?.id)
-        walk(undefined, bChildren[idx], depth + 1);
-    }
+    rows.push(alignRow(an, bn, depth));
+    for (const [ac, bc] of pairChildren(an, bn)) walk(ac, bc, depth + 1);
   };
 
   walk(a, b, 0);

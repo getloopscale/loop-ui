@@ -2,7 +2,7 @@
 
 import { ChevronRight } from "lucide-react";
 import { forwardRef, useMemo, useState } from "react";
-import type { HTMLAttributes } from "react";
+import type { HTMLAttributes, KeyboardEvent, ReactNode } from "react";
 import { cn } from "../../../lib/cn.js";
 import { CopyButton } from "../copy-button/index.js";
 
@@ -72,6 +72,44 @@ function defaultExpanded(depth: number, collapsed: JsonViewerProps["collapsed"])
   return true;
 }
 
+function StringValue({ value, shortenAfter }: { value: string; shortenAfter: number }) {
+  const [revealed, setRevealed] = useState(false);
+  const shorten = !revealed && value.length > shortenAfter;
+  const text = shorten ? `${value.slice(0, shortenAfter)}…` : `"${value}"`;
+  const reveal = shorten ? () => setRevealed(true) : undefined;
+  const revealOnKey = shorten
+    ? (e: KeyboardEvent<HTMLSpanElement>) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          setRevealed(true);
+        }
+      }
+    : undefined;
+  return (
+    <span
+      data-slot="json-viewer-value"
+      data-type="string"
+      className={cn("text-success", shorten && "cursor-pointer underline decoration-dotted")}
+      onClick={reveal}
+      onKeyDown={revealOnKey}
+      role={shorten ? "button" : undefined}
+      tabIndex={shorten ? 0 : undefined}
+    >
+      {text}
+    </span>
+  );
+}
+
+/** Display text and `data-type` of a non-string primitive. */
+function describePrimitive(value: unknown): { text: string; type: string } {
+  if (typeof value === "bigint") return { text: `${value}n`, type: "bigint" };
+  if (value === null) return { text: "null", type: "null" };
+  if (value === undefined) return { text: "undefined", type: "undefined" };
+  if (typeof value === "function") return { text: "ƒ", type: "function" };
+  if (value instanceof Date) return { text: value.toISOString(), type: "date" };
+  return { text: String(value), type: typeof value };
+}
+
 function PrimitiveValue({
   value,
   shortenAfter,
@@ -79,45 +117,8 @@ function PrimitiveValue({
   value: unknown;
   shortenAfter: number;
 }) {
-  const [revealed, setRevealed] = useState(false);
-  if (typeof value === "string") {
-    const shorten = !revealed && value.length > shortenAfter;
-    const text = shorten ? `${value.slice(0, shortenAfter)}…` : `"${value}"`;
-    return (
-      <span
-        data-slot="json-viewer-value"
-        data-type="string"
-        className={cn("text-success", shorten && "cursor-pointer underline decoration-dotted")}
-        onClick={shorten ? () => setRevealed(true) : undefined}
-        onKeyDown={
-          shorten
-            ? (e) => {
-                if (e.key === "Enter" || e.key === " ") {
-                  e.preventDefault();
-                  setRevealed(true);
-                }
-              }
-            : undefined
-        }
-        role={shorten ? "button" : undefined}
-        tabIndex={shorten ? 0 : undefined}
-      >
-        {text}
-      </span>
-    );
-  }
-  let text: string;
-  let type: string = typeof value;
-  if (typeof value === "bigint") text = `${value}n`;
-  else if (value === null) {
-    text = "null";
-    type = "null";
-  } else if (value === undefined) text = "undefined";
-  else if (typeof value === "function") text = "ƒ";
-  else if (value instanceof Date) {
-    text = value.toISOString();
-    type = "date";
-  } else text = String(value);
+  if (typeof value === "string") return <StringValue value={value} shortenAfter={shortenAfter} />;
+  const { text, type } = describePrimitive(value);
   return (
     <span data-slot="json-viewer-value" data-type={type} className="text-info">
       {text}
@@ -137,6 +138,69 @@ interface NodeProps {
   onToggle: (path: string, next: boolean) => void;
 }
 
+function NodeKey({ nodeKey }: { nodeKey?: string }) {
+  if (nodeKey === undefined) return null;
+  return (
+    <span className="text-muted-foreground">
+      <span data-slot="json-viewer-key">{nodeKey === "" ? '""' : nodeKey}</span>:
+    </span>
+  );
+}
+
+function containerEntries(value: object): ReadonlyArray<readonly [string, unknown]> {
+  return Array.isArray(value)
+    ? value.map((entry: unknown, index) => [String(index), entry] as const)
+    : Object.entries(value as Record<string, unknown>);
+}
+
+interface JsonNodeHeaderProps {
+  nodeKey?: string;
+  keyLabel: ReactNode;
+  expanded: boolean;
+  badge: string;
+  enableCopy: boolean;
+  copyValue: string;
+  onToggle: () => void;
+}
+
+function JsonNodeHeader({
+  nodeKey,
+  keyLabel,
+  expanded,
+  badge,
+  enableCopy,
+  copyValue,
+  onToggle,
+}: JsonNodeHeaderProps) {
+  return (
+    <span className="group/node flex items-baseline gap-1.5">
+      <button
+        type="button"
+        data-slot="json-viewer-toggle"
+        aria-expanded={expanded}
+        aria-label={`Toggle ${nodeKey ?? "root"}`}
+        onClick={onToggle}
+        className="inline-flex size-4 shrink-0 translate-y-0.5 items-center justify-center rounded text-muted-foreground hover:text-foreground"
+      >
+        <ChevronRight
+          aria-hidden
+          className={cn("size-3.5 transition-transform", expanded && "rotate-90")}
+        />
+      </button>
+      {keyLabel}
+      {!expanded && <span className="text-muted-foreground">{badge}</span>}
+      {enableCopy && (
+        <span
+          data-slot="json-viewer-copy"
+          className="opacity-0 transition-opacity group-focus-within/node:opacity-100 group-hover/node:opacity-100"
+        >
+          <CopyButton value={copyValue} aria-label={`Copy ${nodeKey ?? "JSON"}`} />
+        </span>
+      )}
+    </span>
+  );
+}
+
 function JsonNode(props: NodeProps) {
   const { nodeKey, value, path, depth, ancestors, viewer, expandedOverrides, onToggle } = props;
   // Hooks stay unconditional (before any early return). ADR D1 guard:
@@ -145,12 +209,7 @@ function JsonNode(props: NodeProps) {
     () => (viewer.enableCopy && isPlainContainer(value) ? safeStringify(value) : ""),
     [value, viewer.enableCopy],
   );
-  const keyLabel =
-    nodeKey !== undefined ? (
-      <span className="text-muted-foreground">
-        <span data-slot="json-viewer-key">{nodeKey === "" ? '""' : nodeKey}</span>:
-      </span>
-    ) : null;
+  const keyLabel = <NodeKey nodeKey={nodeKey} />;
 
   if (isPlainContainer(value) && ancestors.has(value)) {
     return (
@@ -173,9 +232,7 @@ function JsonNode(props: NodeProps) {
   }
 
   const isArray = Array.isArray(value);
-  const entries = isArray
-    ? (value as unknown[]).map((entry, index) => [String(index), entry] as const)
-    : Object.entries(value as Record<string, unknown>);
+  const entries = containerEntries(value);
 
   if (entries.length === 0) {
     return (
@@ -193,31 +250,15 @@ function JsonNode(props: NodeProps) {
 
   return (
     <li data-slot="json-viewer-node">
-      <span className="group/node flex items-baseline gap-1.5">
-        <button
-          type="button"
-          data-slot="json-viewer-toggle"
-          aria-expanded={expanded}
-          aria-label={`Toggle ${nodeKey ?? "root"}`}
-          onClick={() => onToggle(path, !expanded)}
-          className="inline-flex size-4 shrink-0 translate-y-0.5 items-center justify-center rounded text-muted-foreground hover:text-foreground"
-        >
-          <ChevronRight
-            aria-hidden
-            className={cn("size-3.5 transition-transform", expanded && "rotate-90")}
-          />
-        </button>
-        {keyLabel}
-        {!expanded && <span className="text-muted-foreground">{badge}</span>}
-        {viewer.enableCopy && (
-          <span
-            data-slot="json-viewer-copy"
-            className="opacity-0 transition-opacity group-focus-within/node:opacity-100 group-hover/node:opacity-100"
-          >
-            <CopyButton value={copyValue} aria-label={`Copy ${nodeKey ?? "JSON"}`} />
-          </span>
-        )}
-      </span>
+      <JsonNodeHeader
+        nodeKey={nodeKey}
+        keyLabel={keyLabel}
+        expanded={expanded}
+        badge={badge}
+        enableCopy={viewer.enableCopy}
+        copyValue={copyValue}
+        onToggle={() => onToggle(path, !expanded)}
+      />
       {expanded && (
         <ul className="m-0 grid list-none gap-0.5 border-border/40 border-l pl-4">
           {entries.map(([entryKey, entryValue]) => (

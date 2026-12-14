@@ -1,61 +1,62 @@
 name: Release
 
-# loopscale-ui: `@getloopscale/ui`. Changesets-driven release, matching the publishable repositories
-# in the framework (loopzero-ui, loopzero-sdk, -di, -plugins, -studio, -gateways).
+# `@getloopscale/ui` is released by changesets, and only from CI.
 #
-# WHAT THIS REPLACES: nothing — which was the problem. Until now the only way to ship this
-# package was `npm publish` from someone's laptop, with the version typed by hand into the
-# manifest. That puts the version number, the git tag and the published artifact in three
-# different hands, and they drift: 0.35.1 sits on npm with no matching tag or GitHub release
-# in this repository.
+# A contributor adds a changeset describing the change and its bump. On `main`, the `version-pr`
+# job opens or updates the "Version Packages" pull request that applies them. Merging that pull
+# request leaves `main` with no pending changeset and a new version in package.json, and the
+# `publish` job stages that version on npm through trusted publishing. Nothing is installable
+# until a maintainer approves the stage with `npm stage approve` and a security key.
 #
-# Under changesets the version is DERIVED, not typed: a contributor adds a changeset file
-# describing the change and its bump, changesets opens a "Version Packages" pull request that
-# applies them, and merging that pull request is what publishes and tags. One input, one
-# output, no third place to forget.
-#
-# AUTHENTICATION IS OIDC, NOT A TOKEN — once the connection exists. This requires a Trusted
-# Publisher on npmjs.com for `@getloopscale/ui` naming THIS repository and THIS file; that is a
-# setting on the package, and it cannot be created from here. Until it is, the publish step
-# fails with `E404 Not Found - PUT`, which is npm's way of not revealing that a package exists
-# to someone who cannot publish it. The version pull request still opens and still works.
+# There is no npm token anywhere in this pipeline. Publishing by hand is refused by the
+# `prepublishOnly` guard (scripts/refuse-local-publish.mjs).
 on:
   push:
     branches: [main]
   workflow_dispatch:
 
-concurrency: ${{ github.workflow }}-${{ github.ref }}
+# Never cancelled in flight: a run stopped between the stage and the tag leaves a staged version
+# with no tag.
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
 
 permissions:
   contents: read
 
 jobs:
-  release:
-    name: Release via Changesets (loopscale-ui)
+  version-pr:
+    name: Open the Version Packages pull request
     runs-on: ubuntu-latest
-    # A ceiling well under GitHub's 6-hour default keeps a wedged job from holding a runner.
-    timeout-minutes: 30
+    timeout-minutes: 15
+    # The job token is not used: Actions may not create pull requests in this organization (#58).
+    # The release App's token opens the pull request instead, and because it is not the job
+    # token, the pull request starts its checks like any other.
     permissions:
-      # changesets opens and updates the version pull request, and pushes its tags.
-      contents: write
-      pull-requests: write
-      # The OIDC token npm exchanges for permission to publish. Without it there is no
-      # credential at all.
-      id-token: write
-
+      contents: read
     steps:
+      - name: Token of the release App
+        id: app-token
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          # The org's release bot (loopzero-release-bot), installed on every repo with
+          # contents and pull-requests write. Its key is an org secret visible to all repos.
+          client-id: ${{ vars.RELEASE_APP_CLIENT_ID }}
+          private-key: ${{ secrets.LOOPZERO_BOT_PRIVATE_KEY }}
+          owner: ${{ github.repository_owner }}
+          repositories: ${{ github.event.repository.name }}
+          permission-contents: write
+          permission-pull-requests: write
+
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1 # zizmor: ignore[artipacked]
         with:
-          # The one checkout here that keeps its credential, and not by oversight:
-          # changesets/action pushes the version commit and the release tags with the git
-          # CLI, which authenticates from exactly this persisted token.
-          # `persist-credentials: false` breaks the release.
-          #
+          # changesets/action pushes the version branch with the git CLI, which authenticates
+          # with the credential this checkout persists.
+          token: ${{ steps.app-token.outputs.token }}
           # changesets reads tags to decide what is unpublished; a shallow clone hides them.
           fetch-depth: 0
 
       - uses: pnpm/action-setup@0977fd99725f1db4007ccb2928dbb4e90d06cc86 # v6.0.10
-        # No `version:` — `packageManager` in package.json is already the authority.
 
       - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
         with:
@@ -64,60 +65,108 @@ jobs:
           cache-dependency-path: |
             pnpm-lock.yaml
             package.json
-          # NO `registry-url`. setup-node writes an npmrc declaring
-          # `_authToken=${NODE_AUTH_TOKEN}` unconditionally and exports the variable only if
-          # the caller supplied one — which, under OIDC, nobody does. The job would publish
-          # with a config naming a credential that does not exist. registry.npmjs.org is
-          # already the default, and `publishConfig.access` in the manifest covers the scope.
-
-      # THE STEP WITHOUT WHICH THE OIDC CONFIGURATION IS CORRECT AND USELESS. setup-node ships
-      # whatever npm the Node release bundles; Node 22 bundles npm 10.9.7. OIDC needs
-      # npm >= 11.5.1 — an older npm has no OIDC code at all, never presents the token,
-      # publishes unauthenticated, and the registry answers `E404 Not Found - PUT`.
-      #
-      # Pinned exactly, and NOT to 12.x: npm 12 rejects the `--no-git-checks` flag changesets
-      # passes through, and returns an ARRAY from `npm info --json` where changesets expects
-      # an object — on which the list of published versions reads empty, every package looks
-      # unpublished, and nothing errors. 11.9.0 clears the OIDC floor and avoids both.
-      - name: Install an npm that speaks OIDC (>= 11.5.1) but tolerates the publish flags
-        run: npm install -g npm@11.9.0 # zizmor: ignore[adhoc-packages] — bootstrapping npm itself; no lockfile can cover it
 
       - run: pnpm install --frozen-lockfile
-      - run: pnpm build
 
-      # `pnpm install` runs `prepare`, which points core.hooksPath at `.githooks` — so the
-      # pre-commit secret scan is armed on this runner. changesets then runs
-      # `git commit -m "Version Packages"`, the hook fires, finds no `trufflehog` binary, and
-      # fails closed exactly as designed.
-      #
-      # The hook is right to fail closed and wrong to be armed here: it exists for the commit
-      # a PERSON makes. This one is made by a bot, from files generated out of content already
-      # in the repository, onto `changeset-release/main` — which reaches `main` only through a
-      # pull request, where this repository's own gates run.
-      #
-      # `|| true` because --unset exits 5 when the key is absent, which is already the state
-      # this step wants.
+      # `pnpm install` runs `prepare`, which points core.hooksPath at `.githooks`. The pre-commit
+      # secret scan there needs trufflehog, which this runner lacks, so the bot's version commit
+      # would fail. That commit reaches `main` only through a pull request, where the gates run.
+      # --unset exits 5 when the key is absent, which is the state this step wants.
       - name: Disarm the local pre-commit hook for the bot's version commit
         run: git config --unset core.hooksPath || true
 
-      # THE VERSION PULL REQUEST OPENS WITH NO CHECKS RUNNING, AND THAT IS NOT A BUG.
-      # changesets opens it with `secrets.GITHUB_TOKEN`, and GitHub deliberately does not start
-      # workflow runs from GITHUB_TOKEN-authored events — otherwise a workflow could trigger
-      # itself forever. Closing and reopening the pull request re-triggers them as a
-      # human-authored event.
-      #
-      # The obvious "fix" is to hand this action a personal access token so the pull request
-      # looks human-authored; that puts a long-lived credential back into the job that
-      # publishes to npm, which is the thing OIDC was adopted to remove. One manual gesture
-      # per release is the cheaper side of that trade.
-      - name: Create Release Pull Request or Publish
+      - name: Open or update the version pull request
         uses: changesets/action@a45c4d594aa4e2c509dc14a9f2b3b67ba3780d0d # v1.9.0
         with:
-          publish: pnpm release
           version: pnpm version-packages
         env:
-          # The only credential here, and it is GitHub's own: changesets uses it to open the
-          # version pull request. Nothing here authenticates to npm.
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          # NPM_CONFIG_PROVENANCE is deliberately absent: `publishConfig.provenance` sits in
-          # package.json, beside the package it describes.
+          GITHUB_TOKEN: ${{ steps.app-token.outputs.token }}
+
+  publish:
+    name: Stage the version on npm
+    # GitHub-hosted on purpose: npm refuses provenance from a self-hosted runner.
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      # Creates the `v<version>` tag after the stage.
+      contents: write
+      # The OIDC token npm exchanges for a short-lived publish credential.
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: pnpm/action-setup@0977fd99725f1db4007ccb2928dbb4e90d06cc86 # v6.0.10
+
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version-file: '.nvmrc'
+          cache: 'pnpm'
+          cache-dependency-path: |
+            pnpm-lock.yaml
+            package.json
+
+      # Staged publishing needs npm 11.15 or later; Node 22 ships npm 10.
+      - name: Install an npm that supports staged publishing
+        run: npm install --global npm@11.21.3 # zizmor: ignore[adhoc-packages] bootstrapping npm itself; no lockfile can cover it
+
+      # Independent of `version-pr`, so a release still goes out while that job cannot run.
+      # Pending changesets mean the version pull request is still open: nothing to stage yet.
+      # A version is staged once: skip it when its tag exists (staged earlier, maybe still waiting
+      # for approval) or when npm already serves it.
+      - name: Decide whether this version is new
+        id: plan
+        run: |
+          set -euo pipefail
+          name="$(node -p 'require("./package.json").name')"
+          version="$(node -p 'require("./package.json").version')"
+          echo "version=${version}" >> "$GITHUB_OUTPUT"
+          pending="$(find .changeset -maxdepth 1 -name '*.md' ! -name 'README.md' | wc -l)"
+          if [ "$pending" -gt 0 ]; then
+            echo "${pending} pending changeset(s): the version pull request comes first."
+            echo "stage=false" >> "$GITHUB_OUTPUT"
+          elif git ls-remote --exit-code --tags origin "refs/tags/v${version}" >/dev/null; then
+            echo "v${version} is already tagged; nothing to stage."
+            echo "stage=false" >> "$GITHUB_OUTPUT"
+          elif [ -n "$(npm view "${name}@${version}" version 2>/dev/null)" ]; then
+            echo "${name}@${version} is already on npm; nothing to stage."
+            echo "stage=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "stage=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - if: ${{ steps.plan.outputs.stage == 'true' }}
+        run: pnpm install --frozen-lockfile
+
+      - if: ${{ steps.plan.outputs.stage == 'true' }}
+        run: pnpm build
+
+      # `pnpm pack` builds the tarball the consumer gets; `npm stage publish` uploads it through
+      # trusted publishing. The trusted publisher on npmjs.com names this repository and this
+      # file, release.yml.
+      - name: Stage the package on npm
+        if: ${{ steps.plan.outputs.stage == 'true' }}
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/pack"
+          mkdir -p "$out"
+          pnpm pack --pack-destination "$out"
+          tarball="$(find "$out" -name '*.tgz' -print -quit)"
+          [ -n "$tarball" ] || { echo "::error::pnpm pack produced no tarball"; exit 1; }
+          npm stage publish "$tarball" --access public --provenance
+          {
+            echo "## Release staged on npm"
+            echo
+            echo "Approve it before it can be installed:"
+            echo
+            echo '    npm stage list @getloopscale/ui'
+            echo '    npm stage approve <stage-id>'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Tag the staged version
+        if: ${{ steps.plan.outputs.stage == 'true' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.plan.outputs.version }}
+        run: gh api "repos/${GITHUB_REPOSITORY}/git/refs" -f "ref=refs/tags/v${VERSION}" -f "sha=${GITHUB_SHA}"

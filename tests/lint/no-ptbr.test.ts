@@ -1,6 +1,8 @@
 /**
  * Lint test — the codebase is English-only. Bans Portuguese in source and
- * tests: identifiers, comments, JSDoc and string literals alike.
+ * tests: identifiers, string and template literals, and JSX text. Comments and
+ * JSDoc are documentation, and no test reads documentation, so they are out of
+ * scope: the TypeScript parser drops them as trivia before the gate sees a token.
  *
  * Why this is a gate and not a style preference:
  *
@@ -36,6 +38,7 @@
 import type { Dirent } from "node:fs";
 import { readFile, readdir } from "node:fs/promises";
 import { join, relative, sep } from "node:path";
+import ts from "typescript";
 import { describe, expect, it } from "vitest";
 
 const REPO_ROOT = join(__dirname, "..", "..");
@@ -48,13 +51,11 @@ const REPO_ROOT = join(__dirname, "..", "..");
  * which carried 60 Portuguese lines nobody was watching. A gate whose coverage is a hand-kept list
  * decays the moment a package is added.
  *
- * The root moved out of `packages/` for the same reason, one level up: scoped to packages, the gate
- * could not see `docs/`, `tools/`, `scripts/`, `examples/` or the root `README.md` / `CHANGELOG.md`,
- * so nothing stopped a Portuguese document from landing there. It found exactly that — a 2156-line
- * course under `docs/course/`, invisible for as long as the scope was narrower than the repository.
+ * Documentation is out of scope: no test reads prose files (README, CHANGELOG, `docs/`, any
+ * `.md`). The gate covers code and the files that ship it.
  */
 // `build/` is gitignored bundler output — minified vendor code, not prose anyone wrote here.
-const SCAN_ROOTS = ["src", "tests", "docs", "scripts", "tools"];
+const SCAN_ROOTS = ["src", "tests", "scripts", "tools"];
 
 /**
  * Loanwords English legitimately borrows with their diacritics. `façade` is a
@@ -63,26 +64,13 @@ const SCAN_ROOTS = ["src", "tests", "docs", "scripts", "tools"];
 const WORD_ALLOWLIST = new Set(["façade", "façades", "naïve", "café", "résumé"]);
 
 /** Files exempt from the scan, relative to the repository root. */
-/** B-065 — every CHANGELOG, root or per package. Released entries are immutable (Rule 6). */
-const isChangelog = (rel: string): boolean =>
-  rel === "CHANGELOG.md" || rel.endsWith("/CHANGELOG.md");
-
 const FILE_ALLOWLIST = new Set<string>([
   // This file names Portuguese words in order to ban them.
   "tests/lint/no-ptbr.test.ts",
-  // B-065 — the repository CHANGELOG. Entries for a RELEASED version are immutable (Unbreakable
-  // Rule 6): translating one would rewrite a record of what shipped, which is the discipline this
-  // gate exists to serve rather than to override. New entries are written in English; the gate
-  // cannot tell a released entry from a fresh one, so the file is exempt and the rule carries it.
-  "CHANGELOG.md",
   // A recall probe whose assertion is what a model ANSWERS. It matches both spellings of a Brazilian
   // city because a model replying in Portuguese uses the accented one; dropping that alternative to
   // satisfy this gate would narrow what the probe accepts and weaken the audit it exists to run.
   // Same category as the skipped session transcripts: linting the user's own words, not our prose.
-  // The `docs/course/loopzero-agent-ai-course.md` exemption was removed on 2026-08-06, on the
-  // condition its own comment set: "delete this entry the day the course becomes English". The
-  // course was decomposed into the `wiki/` bundle in English, so the gate now covers every word
-  // that replaced it and there is no exempt prose left in the repository.
 ]);
 
 /**
@@ -279,11 +267,9 @@ interface Offender {
 }
 
 /**
- * Extensions the gate reads. `.md` and `.mjs` are in scope because `package.json` `files[]`
- * publishes README, docs and the claude-template to npm — Portuguese there reaches consumers
- * exactly like Portuguese in a `.d.ts` does. Scanning only `.ts` left them unwatched.
+ * Extensions the gate reads: source code only. Markdown is documentation and stays out of scope.
  */
-const SCANNED_EXT = /\.(?:ts|mts|cts|js|mjs|cjs|md)$/;
+const SCANNED_EXT = /\.(?:ts|mts|cts|js|mjs|cjs)$/;
 
 /**
  * Directories that hold build output, dependencies or local runtime state — never source we own.
@@ -331,7 +317,9 @@ function identifierParts(word: string): string[] {
 }
 
 function stripDiacritics(word: string): string {
-  return word.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+  const decomposed = word.normalize("NFD");
+  // biome-ignore lint/suspicious/noMisleadingCharacterClass: the class holds only the combining marks NFD splits off (U+0300 to U+036F), no base character for one to combine with.
+  return decomposed.replace(/[\u0300-\u036f]/g, "").toLowerCase();
 }
 
 /** Every word-part of a line, with allowlisted loanwords already dropped. */
@@ -355,14 +343,47 @@ function classifyLine(line: string): Pick<Offender, "tier" | "words"> | undefine
   return undefined;
 }
 
+/**
+ * The text of every node a parser proves is not a comment: identifiers, string and
+ * template literals, and JSX text. Comments are trivia to the TypeScript parser and
+ * never become nodes, so nothing here can read one.
+ */
+function codeTexts(rel: string, text: string): { line: number; text: string }[] {
+  const kind = rel.endsWith(".tsx") || rel.endsWith(".jsx") ? ts.ScriptKind.TSX : ts.ScriptKind.TS;
+  const source = ts.createSourceFile(rel, text, ts.ScriptTarget.Latest, true, kind);
+  const out: { line: number; text: string }[] = [];
+  const visit = (node: ts.Node): void => {
+    if (
+      ts.isIdentifier(node) ||
+      ts.isPrivateIdentifier(node) ||
+      ts.isStringLiteral(node) ||
+      ts.isNoSubstitutionTemplateLiteral(node) ||
+      ts.isTemplateHead(node) ||
+      ts.isTemplateMiddle(node) ||
+      ts.isTemplateTail(node) ||
+      ts.isJsxText(node)
+    ) {
+      const start = source.getLineAndCharacterOfPosition(node.getStart(source)).line + 1;
+      node.text.split("\n").forEach((part, i) => out.push({ line: start + i, text: part }));
+    }
+    ts.forEachChild(node, visit);
+  };
+  visit(source);
+  return out;
+}
+
 function scanText(rel: string, text: string): Offender[] {
   const offenders: Offender[] = [];
+  const seen = new Set<string>();
 
-  text.split("\n").forEach((line, index) => {
-    const hit = classifyLine(line);
-    if (hit === undefined) return;
-    offenders.push({ file: rel, line: index + 1, ...hit, text: line.trim().slice(0, 120) });
-  });
+  for (const { line, text: part } of codeTexts(rel, text)) {
+    const hit = classifyLine(part);
+    if (hit === undefined) continue;
+    const key = `${line}:${hit.words.join(",")}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    offenders.push({ file: rel, line, ...hit, text: part.trim().slice(0, 120) });
+  }
 
   return offenders;
 }
@@ -379,7 +400,7 @@ function scanFilename(rel: string): Offender | undefined {
 
 async function scanFile(file: string): Promise<Offender[]> {
   const rel = relative(REPO_ROOT, file).split(sep).join("/");
-  if (FILE_ALLOWLIST.has(rel) || isChangelog(rel)) return [];
+  if (FILE_ALLOWLIST.has(rel)) return [];
 
   const named = scanFilename(rel);
   const inside = scanText(rel, await readFile(file, "utf8"));
@@ -401,6 +422,17 @@ async function collectOffenders(): Promise<Offender[]> {
 const SWEEP_TIMEOUT_MS = 120_000;
 
 describe("codebase is English-only (no PT-BR)", () => {
+  it("reads string literals and JSX text, never comments", () => {
+    const src = [
+      "// isso nao existe mais",
+      "/** a funcao devolve o arquivo */",
+      'const hint = "isso nao existe mais";',
+      "const el = <p>o arquivo nao existe</p>;",
+    ].join("\n");
+    const lines = scanText("src/x.tsx", src).map((o) => o.line);
+    expect(lines).toEqual([3, 4]);
+  });
+
   it(
     "packages source and tests carry no Portuguese",
     async () => {

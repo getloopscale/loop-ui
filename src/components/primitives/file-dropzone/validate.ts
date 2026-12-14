@@ -59,6 +59,38 @@ function acceptedExtensions(accept: Record<string, string[]>): string {
   return exts.length > 0 ? exts.join(", ") : Object.keys(accept).join(", ");
 }
 
+/** The per-file errors: accept, size bounds, then the custom validator. */
+function fileErrors(file: File, options: ValidateFilesOptions): FileDropzoneError[] {
+  const { accept, maxSize, minSize, validator } = options;
+  const errors: FileDropzoneError[] = [];
+  if (accept && !matchesAccept(file, accept)) {
+    errors.push({
+      code: "file-invalid-type",
+      message: `File type must be one of ${acceptedExtensions(accept)}`,
+    });
+  }
+  if (maxSize !== undefined && file.size > maxSize) {
+    errors.push({ code: "file-too-large", message: `File is larger than ${maxSize} bytes` });
+  }
+  if (minSize !== undefined && file.size < minSize) {
+    errors.push({ code: "file-too-small", message: `File is smaller than ${minSize} bytes` });
+  }
+  const custom = validator?.(file);
+  if (custom) errors.push(...(Array.isArray(custom) ? custom : [custom]));
+  return errors;
+}
+
+/** The collective limit the accepted files exceed, or undefined when they fit. */
+function exceededFileLimit(
+  count: number,
+  multiple: boolean,
+  maxFiles?: number,
+): number | undefined {
+  if (!multiple && count > 1) return 1;
+  if (maxFiles !== undefined && maxFiles >= 1 && count > maxFiles) return maxFiles;
+  return undefined;
+}
+
 /**
  * Validates files against accept/size/count rules plus an optional custom
  * validator. Per-file errors accumulate; the maxFiles/multiple rule is
@@ -69,27 +101,10 @@ export function validateFiles(
   files: File[],
   options: ValidateFilesOptions = {},
 ): { accepted: File[]; rejections: FileRejection[] } {
-  const { accept, maxSize, minSize, maxFiles, multiple = true, validator } = options;
-
   const accepted: File[] = [];
   const rejections: FileRejection[] = [];
   for (const file of files) {
-    const errors: FileDropzoneError[] = [];
-    if (accept && !matchesAccept(file, accept)) {
-      errors.push({
-        code: "file-invalid-type",
-        message: `File type must be one of ${acceptedExtensions(accept)}`,
-      });
-    }
-    if (maxSize !== undefined && file.size > maxSize) {
-      errors.push({ code: "file-too-large", message: `File is larger than ${maxSize} bytes` });
-    }
-    if (minSize !== undefined && file.size < minSize) {
-      errors.push({ code: "file-too-small", message: `File is smaller than ${minSize} bytes` });
-    }
-    const custom = validator?.(file);
-    if (custom) errors.push(...(Array.isArray(custom) ? custom : [custom]));
-
+    const errors = fileErrors(file, options);
     if (errors.length > 0) {
       rejections.push({ file, errors });
     } else {
@@ -98,11 +113,8 @@ export function validateFiles(
   }
   // Collective rule is POST-HOC on the ACCEPTED count (reference fidelity):
   // per-file errors above are preserved; only the accepted overflow converts.
-  const tooMany =
-    (!multiple && accepted.length > 1) ||
-    (maxFiles !== undefined && maxFiles >= 1 && accepted.length > maxFiles);
-  if (tooMany) {
-    const limit = !multiple ? 1 : maxFiles;
+  const limit = exceededFileLimit(accepted.length, options.multiple ?? true, options.maxFiles);
+  if (limit !== undefined) {
     for (const file of accepted) {
       rejections.push({
         file,

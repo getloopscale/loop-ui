@@ -96,7 +96,7 @@ describe("#10 — the published tarball carries the CSS assets", () => {
     const cssTargets = Object.entries(pkg.exports)
       .filter(([key]) => key.endsWith(".css"))
       .map(([, target]) => String(target).replace(/^\.\//, ""));
-    expect(cssTargets.length).toBe(PROMISED_CSS.length);
+    expect(cssTargets).toHaveLength(PROMISED_CSS.length);
     for (const target of cssTargets) {
       expect(files).toContain(target);
     }
