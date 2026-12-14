@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.38.1
+
+### Patch Changes
+
+- c860d40: The package ships under the LoopScale proprietary license instead of Apache-2.0, and `package.json` declares it as `UNLICENSED`. Versions already published keep the license they shipped with (#52).
+- 13ff169: The package's repository, homepage and issue links point at `getloopscale/loop-ui`, the repository it is built from. npm compares the repository link with the provenance of a CI publish, so the old `getloopscale/ui` link would have refused it (#57).
+
 ## 0.38.0
 
 ### Minor Changes
