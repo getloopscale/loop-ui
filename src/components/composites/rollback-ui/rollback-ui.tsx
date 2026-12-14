@@ -31,13 +31,6 @@ interface RollbackUIProps extends HTMLAttributes<HTMLDivElement> {
   onRollback?: (targetId: string) => void | Promise<void>;
 }
 
-/**
- * RollbackUI — instant rollback selector showing recent versions.
- *
- * The current deploy is marked, every other version offers a "Roll back" button.
- * On select, the row enters confirm state (Confirm / Cancel buttons inline) before
- * firing onRollback. This protects against accidental rollbacks while still being one click.
- */
 interface RollbackActionProps {
   targetId: string;
   isCurrent: boolean;
@@ -80,6 +73,13 @@ function RollbackAction({
   );
 }
 
+/**
+ * RollbackUI: instant rollback selector showing recent versions.
+ *
+ * The current deploy is marked, every other version offers a "Roll back" button.
+ * On select, the row enters confirm state (Confirm / Cancel buttons inline) before
+ * firing onRollback. This protects against accidental rollbacks while still being one click.
+ */
 const RollbackUI = forwardRef<HTMLDivElement, RollbackUIProps>(
   ({ className, history, onRollback, ...props }, ref) => {
     const [confirmId, setConfirmId] = useState<string | null>(null);
