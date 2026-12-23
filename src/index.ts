@@ -189,6 +189,7 @@ export { MetricsPanel, type Metric } from "./components/primitives/metrics-panel
 export {
   SocialAuthRow,
   type SocialProvider,
+  GitHubIcon,
 } from "./components/primitives/social-auth-row/index.js";
 export { LoginSplit } from "./components/primitives/login-split/index.js";
 export { TaskHeader } from "./components/composites/task-header/index.js";

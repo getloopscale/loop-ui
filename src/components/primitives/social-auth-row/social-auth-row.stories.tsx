@@ -1,6 +1,7 @@
 import type { Story } from "@ladle/react";
-import { Github } from "lucide-react";
+
 import type { SVGProps } from "react";
+import { GitHubIcon } from "./github-icon.js";
 import { SocialAuthRow } from "./social-auth-row.js";
 
 export default { title: "Primitives / Auth / SocialAuthRow" };
@@ -14,7 +15,7 @@ const GoogleIcon = (props: SVGProps<SVGSVGElement>) => (
 
 const PROVIDERS = [
   { id: "google", label: "Google", icon: GoogleIcon },
-  { id: "github", label: "GitHub", icon: Github },
+  { id: "github", label: "GitHub", icon: GitHubIcon },
 ];
 
 export const Variants: Story = () => (
@@ -29,7 +30,7 @@ export const Variants: Story = () => (
         vertical
         providers={[
           { id: "google", label: "Continue with Google", icon: GoogleIcon },
-          { id: "github", label: "Continue with GitHub", icon: Github },
+          { id: "github", label: "Continue with GitHub", icon: GitHubIcon },
         ]}
       />
     </section>

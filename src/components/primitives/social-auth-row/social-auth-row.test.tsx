@@ -1,11 +1,12 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { Github, Mail } from "lucide-react";
+import { Mail } from "lucide-react";
 import { describe, expect, it, vi } from "vitest";
+import { GitHubIcon } from "./github-icon.js";
 import { SocialAuthRow, type SocialProvider } from "./social-auth-row.js";
 
 const providers: SocialProvider[] = [
-  { id: "github", label: "Continue with GitHub", icon: Github },
+  { id: "github", label: "Continue with GitHub", icon: GitHubIcon },
   { id: "email", label: "Continue with Email", icon: Mail },
 ];
 
