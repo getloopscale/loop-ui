@@ -116,8 +116,8 @@
   --text-title-lg--letter-spacing: -0.02em;
   --text-title-lg--font-weight: 600;
 
-  --text-title-md: 20px;
-  --text-title-md--line-height: 1.4;
+  --text-title-md: 16px;
+  --text-title-md--line-height: 1.375;
   --text-title-md--letter-spacing: -0.015em;
   --text-title-md--font-weight: 600;
 
@@ -135,8 +135,8 @@
   --text-body-sm--line-height: 1.46;
   --text-body-sm--font-weight: 400;
 
-  --text-label: 14px;
-  --text-label--line-height: 1.43;
+  --text-label: 13px;
+  --text-label--line-height: 1.385;
   --text-label--font-weight: 500;
 
   --text-label-caps: 12px;

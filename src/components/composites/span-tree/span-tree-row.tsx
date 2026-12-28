@@ -106,7 +106,7 @@ function SpanTreeToggle({
       aria-label={collapsed ? `Expand ${name}` : `Collapse ${name}`}
       aria-expanded={!collapsed}
       onClick={onToggle}
-      className="shrink-0 rounded p-0.5 text-muted-foreground hover:bg-muted/50"
+      className="shrink-0 rounded-sm p-0.5 text-muted-foreground hover:bg-muted/50"
     >
       {collapsed ? (
         <ChevronRight className="h-3.5 w-3.5" />

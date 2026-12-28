@@ -1,4 +1,4 @@
-import { AlertCircle, CheckCircle2, Info, TriangleAlert, X } from "lucide-react";
+import { CheckCircle2, CircleX, Info, TriangleAlert, X } from "lucide-react";
 import { forwardRef } from "react";
 import type { ElementType, HTMLAttributes, ReactNode } from "react";
 import { cn } from "../../../lib/cn.js";
@@ -43,25 +43,25 @@ const INTENT: Record<
 > = {
   info: {
     icon: Info,
-    border: "border-primary/30",
+    border: "border-primary/40",
     bg: "bg-primary/[0.04]",
     iconColor: "text-primary",
   },
   success: {
     icon: CheckCircle2,
-    border: "border-success/30",
+    border: "border-success/40",
     bg: "bg-success/[0.04]",
     iconColor: "text-success",
   },
   warning: {
     icon: TriangleAlert,
-    border: "border-warning/30",
+    border: "border-warning/40",
     bg: "bg-warning/[0.04]",
     iconColor: "text-warning",
   },
   destructive: {
-    icon: AlertCircle,
-    border: "border-destructive/30",
+    icon: CircleX,
+    border: "border-destructive/40",
     bg: "bg-destructive/[0.04]",
     iconColor: "text-destructive",
   },
@@ -80,13 +80,7 @@ const Alert = forwardRef<HTMLDivElement, AlertProps>(
         data-slot="alert"
         ref={ref}
         role={role}
-        className={cn(
-          "rounded-lg border",
-          config.border,
-          config.bg,
-          hasTitle && hasDescription ? "p-4" : "p-3",
-          className,
-        )}
+        className={cn("rounded-xl border", config.border, config.bg, "px-4 py-3", className)}
         {...props}
       >
         <div className="flex items-start gap-3">
@@ -110,7 +104,7 @@ const Alert = forwardRef<HTMLDivElement, AlertProps>(
               onClick={onDismiss}
               aria-label="Dismiss"
               className={cn(
-                "shrink-0 rounded p-0.5 text-muted-foreground transition-colors",
+                "shrink-0 rounded-sm p-0.5 text-muted-foreground transition-colors",
                 "hover:text-foreground",
                 "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
               )}

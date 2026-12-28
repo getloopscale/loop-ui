@@ -135,7 +135,7 @@ export const loopscaleUIPreset: Partial<Config> = {
         headline: ["28px", { lineHeight: "1.25", letterSpacing: "-0.035em", fontWeight: "600" }],
         // Title tier — section / card heads
         "title-lg": ["24px", { lineHeight: "1.33", letterSpacing: "-0.04em", fontWeight: "600" }],
-        "title-md": ["20px", { lineHeight: "1.4", letterSpacing: "-0.03em", fontWeight: "600" }],
+        "title-md": ["16px", { lineHeight: "1.375", letterSpacing: "-0.03em", fontWeight: "600" }],
         // Body tier — FAANG-density realignment 2026-05-22: body-md is the
         // industry-standard 14px (shadcn / Vercel / Linear / Stripe /
         // Mantine). The previous 15px was idiosyncratic. body-sm is 13px (its
@@ -146,7 +146,7 @@ export const loopscaleUIPreset: Partial<Config> = {
         "body-md": ["14px", { lineHeight: "1.43", letterSpacing: "0", fontWeight: "400" }],
         "body-sm": ["13px", { lineHeight: "1.46", fontWeight: "400" }],
         // Label tier — used on buttons, nav, secondary actions
-        label: ["14px", { lineHeight: "1.43", fontWeight: "500" }],
+        label: ["13px", { lineHeight: "1.385", fontWeight: "500" }],
         "label-caps": ["12px", { lineHeight: "1.33", letterSpacing: "0.04em", fontWeight: "500" }],
         // Mono — code surfaces, technical labels
         "code-md": ["14px", { lineHeight: "1.5", fontWeight: "400" }],

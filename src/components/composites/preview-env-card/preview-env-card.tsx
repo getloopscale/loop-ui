@@ -78,7 +78,7 @@ const PreviewEnvCard = forwardRef<HTMLDivElement, PreviewEnvCardProps>(
       data-slot="preview-env-card"
       ref={ref}
       className={cn(
-        "rounded-xl border border-border bg-card p-5 shadow-sm",
+        "rounded-xl border border-border bg-card p-4 shadow-sm",
         "transition-[border-color,box-shadow] duration-base ease-out-soft",
         "hover:border-primary/40",
         className,
@@ -109,7 +109,7 @@ const PreviewEnvCard = forwardRef<HTMLDivElement, PreviewEnvCardProps>(
         </Badge>
       </header>
 
-      <ul className="mt-4 divide-y divide-border/30 rounded-lg border border-border/30">
+      <ul className="mt-4 divide-y divide-border rounded-lg border border-border">
         {env.services.map((s) => {
           // T3.3 (SEC-003): defang dangerous URL protocols before rendering
           // as <a href>. Consumers passing user-controlled URLs from API

@@ -5,10 +5,10 @@ import { Alert, type AlertIntent } from "./alert.js";
 
 describe("Alert — intents", () => {
   const cases: Array<{ intent: AlertIntent; border: string; iconColor: string }> = [
-    { intent: "info", border: "border-primary/30", iconColor: "text-primary" },
-    { intent: "success", border: "border-success/30", iconColor: "text-success" },
-    { intent: "warning", border: "border-warning/30", iconColor: "text-warning" },
-    { intent: "destructive", border: "border-destructive/30", iconColor: "text-destructive" },
+    { intent: "info", border: "border-primary/40", iconColor: "text-primary" },
+    { intent: "success", border: "border-success/40", iconColor: "text-success" },
+    { intent: "warning", border: "border-warning/40", iconColor: "text-warning" },
+    { intent: "destructive", border: "border-destructive/40", iconColor: "text-destructive" },
   ];
 
   for (const { intent, border, iconColor } of cases) {

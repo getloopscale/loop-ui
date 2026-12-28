@@ -20,7 +20,7 @@ import { cn } from "../../../lib/cn.js";
 const avatarVariants = cva(
   [
     "relative inline-flex shrink-0 overflow-hidden rounded-full",
-    "border border-border/40 bg-muted text-foreground",
+    "border border-border bg-muted text-foreground",
   ],
   {
     variants: {

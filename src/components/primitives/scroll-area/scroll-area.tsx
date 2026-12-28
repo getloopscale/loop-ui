@@ -13,7 +13,7 @@ import { cn } from "../../../lib/cn.js";
  *   - track is transparent, only the thumb is visible.
  *   - thumb is `--primary` at 25% opacity by default; on hover, 45% with a glow.
  *   - active drag bumps to 60%.
- *   - the rounded full pill thumb plays well with the brutalist border language
+ *   - the rounded-sm full pill thumb plays well with the brutalist border language
  *     but stays subtle (1.5px wide on rest, 3px on hover).
  *
  * Modes (via `type`):

@@ -60,10 +60,7 @@ const ChatMessageCard = forwardRef<HTMLDivElement, ChatMessageCardProps>(
         data-slot="chat-message-card"
         data-role={role}
         ref={ref}
-        className={cn(
-          "flex flex-col gap-2 rounded-lg border border-border/40 bg-card p-3",
-          className,
-        )}
+        className={cn("flex flex-col gap-2 rounded-xl border border-border bg-card p-4", className)}
         {...props}
       >
         <Badge variant={roleVariant[role] ?? "outline"} size="sm" className="self-start">

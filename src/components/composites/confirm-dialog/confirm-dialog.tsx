@@ -115,7 +115,7 @@ const ConfirmDialog = forwardRef<HTMLDivElement, ConfirmDialogProps>(
             <Dialog.Body>
               <p className="mb-2 text-body-sm text-muted-foreground">
                 Type{" "}
-                <code className="rounded bg-muted px-1 py-0.5 font-mono text-foreground">
+                <code className="rounded-sm bg-muted px-1 py-0.5 font-mono text-foreground">
                   {confirmationPhrase}
                 </code>{" "}
                 to confirm

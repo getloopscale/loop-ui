@@ -16,9 +16,9 @@ import { cn } from "../../../lib/cn.js";
  *   | tier         | bg                  | border                   | text                  |
  *   |--------------|---------------------|--------------------------|-----------------------|
  *   | free         | bg-muted/40         | border-muted-foreground/20 | text-muted-foreground |
- *   | hobby        | bg-warning/10       | border-warning/30        | text-warning          |
- *   | pro          | bg-primary/10       | border-primary/30        | text-primary          |
- *   | team         | bg-success/10       | border-success/30        | text-success          |
+ *   | hobby        | bg-warning/10       | border-warning/40        | text-warning          |
+ *   | pro          | bg-primary/10       | border-primary/40        | text-primary          |
+ *   | team         | bg-success/10       | border-success/40        | text-success          |
  *   | enterprise   | bg-foreground/5     | border-foreground/20     | text-foreground       |
  *
  * Default label capitalizes the tier (`hobby → "Hobby"`, `enterprise → "Enterprise"`).
@@ -40,9 +40,9 @@ export interface PlanBadgeProps extends Omit<HTMLAttributes<HTMLSpanElement>, "c
 
 const TIER_CLASS: Record<PlanTier, string> = {
   free: "bg-muted/40 border-muted-foreground/20 text-muted-foreground",
-  hobby: "bg-warning/10 border-warning/30 text-warning",
-  pro: "bg-primary/10 border-primary/30 text-primary",
-  team: "bg-success/10 border-success/30 text-success",
+  hobby: "bg-warning/10 border-warning/40 text-warning",
+  pro: "bg-primary/10 border-primary/40 text-primary",
+  team: "bg-success/10 border-success/40 text-success",
   enterprise: "bg-foreground/5 border-foreground/20 text-foreground",
 };
 

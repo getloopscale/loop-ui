@@ -66,7 +66,7 @@ const DomainConfig = forwardRef<HTMLDivElement, DomainConfigProps>(
       <div
         data-slot="domain-config"
         ref={ref}
-        className={cn("rounded-xl border border-border bg-card p-5 shadow-sm", className)}
+        className={cn("rounded-xl border border-border bg-card p-4 shadow-sm", className)}
         {...props}
       >
         <header className="mb-4 flex items-baseline justify-between gap-3">
@@ -102,7 +102,7 @@ const DomainConfig = forwardRef<HTMLDivElement, DomainConfigProps>(
 
         <ul className="grid gap-3">
           {domains.map((d) => (
-            <li key={d.id} className="grid gap-3 rounded-lg border border-border/40 p-4">
+            <li key={d.id} className="grid gap-3 rounded-md border border-border p-3">
               <div className="flex flex-wrap items-center gap-3">
                 <Globe className="size-4 text-muted-foreground" aria-hidden="true" />
                 <span className="font-mono text-code-md text-foreground">{d.hostname}</span>
@@ -143,7 +143,7 @@ const DomainConfig = forwardRef<HTMLDivElement, DomainConfigProps>(
                 </div>
               </div>
               {d.status === "pending" && d.verificationRecord ? (
-                <div className="rounded-md border border-border/60 border-dashed bg-muted/30 p-3 font-mono text-code-sm">
+                <div className="rounded-md border border-border border-dashed bg-muted/30 p-3 font-mono text-code-sm">
                   <p className="mb-2 font-sans text-label-caps text-muted-foreground uppercase">
                     Add this DNS record to verify
                   </p>
@@ -160,7 +160,7 @@ const DomainConfig = forwardRef<HTMLDivElement, DomainConfigProps>(
             </li>
           ))}
           {domains.length === 0 ? (
-            <li className="rounded-lg border border-border/40 border-dashed p-8 text-center text-body-sm text-muted-foreground">
+            <li className="rounded-lg border border-border border-dashed p-8 text-center text-body-sm text-muted-foreground">
               No domains yet. Add one to route traffic to this project.
             </li>
           ) : null}

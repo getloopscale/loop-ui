@@ -43,7 +43,7 @@ export interface CopyButtonProps
 
 const VARIANT: Record<NonNullable<CopyButtonProps["variant"]>, string> = {
   ghost: "hover:bg-muted",
-  outline: "border border-border/60 rounded-md",
+  outline: "border border-border rounded-md",
 };
 
 const SIZE: Record<NonNullable<CopyButtonProps["size"]>, string> = {
