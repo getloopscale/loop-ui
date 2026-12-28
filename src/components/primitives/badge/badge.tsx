@@ -8,7 +8,7 @@ import { cn } from "../../../lib/cn.js";
  *
  * Variants:
  *   - default     muted surface, hairline border
- *   - primary     brand-colored outline and a soft wash of it
+ *   - primary     brand-colored outline and text
  *   - accent      lime fill with ink text (pro / beta / new)
  *   - success     deploy succeeded
  *   - warning     attention needed
