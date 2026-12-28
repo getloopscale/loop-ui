@@ -124,6 +124,6 @@ describe("Toast", () => {
       </Toast.Provider>,
     );
     const root = screen.getByText("oops").closest("[role=status],[role=alert],li");
-    expect(root?.className ?? "").toMatch(/border-destructive\/50/);
+    expect(root?.className ?? "").toMatch(/border-destructive\/40/);
   });
 });

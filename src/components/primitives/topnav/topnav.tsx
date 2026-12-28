@@ -24,7 +24,7 @@ const Root = forwardRef<HTMLElement, HTMLAttributes<HTMLElement>>(
       data-slot="top-nav"
       ref={ref}
       className={cn(
-        "flex h-16 items-center justify-between gap-4 border-border/40 border-b bg-card px-6",
+        "flex h-16 items-center justify-between gap-4 border-border border-b bg-card px-6",
         className,
       )}
       {...props}
@@ -197,7 +197,7 @@ const ModeSwitcher = forwardRef<HTMLDivElement, ModeSwitcherProps>(
         aria-label={ariaLabel}
         onKeyDown={handleKeyDown}
         className={cn(
-          "inline-flex items-center rounded-lg border border-border/60 bg-muted p-1",
+          "inline-flex items-center rounded-lg border border-border bg-muted p-1",
           className,
         )}
         {...props}

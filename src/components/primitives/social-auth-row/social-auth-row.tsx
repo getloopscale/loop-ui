@@ -50,7 +50,7 @@ const SocialAuthRow = forwardRef<HTMLDivElement, SocialAuthRowProps>(
             type="button"
             onClick={() => onSelect?.(p.id)}
             className={cn(
-              "inline-flex h-10 items-center justify-center gap-2 rounded-lg border border-border bg-card",
+              "inline-flex h-10 items-center justify-center gap-2 rounded-md border border-border bg-card",
               "px-4 font-medium font-sans text-body-sm text-foreground",
               "transition-colors duration-base ease-out-soft",
               "hover:bg-muted",

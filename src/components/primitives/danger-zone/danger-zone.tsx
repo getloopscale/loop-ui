@@ -35,7 +35,7 @@ const Root = forwardRef<HTMLElement, DangerZoneProps>(
       data-slot="danger-zone"
       ref={ref}
       aria-label={typeof title === "string" ? title : "Danger Zone"}
-      className={cn("rounded-xl border border-destructive/30 bg-destructive/[0.02]", className)}
+      className={cn("rounded-xl border border-destructive/40 bg-destructive/[0.02]", className)}
       {...props}
     >
       <div className="border-destructive/20 border-b px-5 py-3 font-sans text-destructive text-label-caps uppercase tracking-wider">

@@ -1,6 +1,6 @@
 "use client";
 
-import { AlertCircle, Loader2 } from "lucide-react";
+import { CircleX, Loader2 } from "lucide-react";
 import { forwardRef, useEffect } from "react";
 import type { ElementType, ReactNode } from "react";
 import { cn } from "../../../lib/cn.js";
@@ -108,7 +108,7 @@ const PageShell = forwardRef<HTMLElement, PageShellProps>(
     } else if (error) {
       content = (
         <Card className="flex flex-col items-center gap-3 p-8 text-center">
-          <AlertCircle aria-hidden="true" className="size-8 text-destructive" />
+          <CircleX aria-hidden="true" className="size-8 text-destructive" />
           <p className="font-sans text-body-sm text-foreground">{error.message}</p>
           <div className="flex items-center gap-3">
             {error.onRetry ? (
@@ -116,7 +116,7 @@ const PageShell = forwardRef<HTMLElement, PageShellProps>(
                 type="button"
                 onClick={error.onRetry}
                 className={cn(
-                  "inline-flex items-center rounded-md border border-border/40 px-3 py-1.5",
+                  "inline-flex items-center rounded-md border border-border px-3 py-1.5",
                   "font-sans text-body-sm text-foreground",
                   "transition-colors hover:bg-muted",
                 )}

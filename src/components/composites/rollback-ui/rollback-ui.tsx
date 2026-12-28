@@ -99,7 +99,7 @@ const RollbackUI = forwardRef<HTMLDivElement, RollbackUIProps>(
       <div
         data-slot="rollback-ui"
         ref={ref}
-        className={cn("rounded-xl border border-border bg-card p-5 shadow-sm", className)}
+        className={cn("rounded-xl border border-border bg-card p-4 shadow-sm", className)}
         {...props}
       >
         <header className="mb-4 flex items-baseline justify-between gap-3">
@@ -120,8 +120,8 @@ const RollbackUI = forwardRef<HTMLDivElement, RollbackUIProps>(
               <li
                 key={target.id}
                 className={cn(
-                  "grid grid-cols-[auto_1fr_auto] items-center gap-3 rounded-lg border p-3",
-                  isCurrent ? "border-primary/40 bg-primary/5" : "border-border/40 bg-card",
+                  "grid grid-cols-[auto_1fr_auto] items-center gap-3 rounded-md border p-3",
+                  isCurrent ? "border-primary/40 bg-primary/5" : "border-border bg-card",
                 )}
               >
                 <span

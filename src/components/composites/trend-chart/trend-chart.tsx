@@ -406,7 +406,7 @@ const TrendChart = forwardRef<HTMLElement, TrendChartProps>(
             <div
               data-slot="trend-chart-tooltip"
               aria-hidden="true"
-              className="pointer-events-none absolute top-0 z-10 rounded border bg-popover px-2 py-1 text-[10px] text-popover-foreground shadow"
+              className="pointer-events-none absolute top-0 z-10 rounded-sm border bg-popover px-2 py-1 text-[10px] text-popover-foreground shadow"
               style={{
                 left: `${(xScale(axisXs[hoverIdx] as number) / viewW) * 100}%`,
                 transform: "translateX(-50%)",

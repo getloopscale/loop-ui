@@ -52,7 +52,7 @@ describe("#31 — Sidebar.Item asChild", () => {
     const anchor = container.querySelector("a");
     expect(anchor?.getAttribute("data-slot")).toBe("sidebar-item");
     // One representative class from each thing the row promises: layout and the focus ring.
-    expect(anchor?.className).toContain("rounded-lg");
+    expect(anchor?.className).toContain("rounded-md");
     expect(anchor?.className).toContain("focus-visible:ring-2");
   });
 

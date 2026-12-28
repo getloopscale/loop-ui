@@ -81,7 +81,7 @@ Root.displayName = "Card";
 
 const headerPadBySize: Record<CardSize, string> = {
   sm: "gap-1 p-3 pb-1.5",
-  md: "gap-1.5 p-5 pb-2.5",
+  md: "gap-1.5 p-4 pb-2",
   lg: "gap-2 p-6 pb-3",
 };
 
@@ -102,7 +102,7 @@ Header.displayName = "Card.Header";
 
 const titleFontBySize: Record<CardSize, string> = {
   sm: "text-title-md",
-  md: "text-title-lg",
+  md: "text-title-md",
   lg: "text-headline",
 };
 
@@ -149,7 +149,7 @@ Description.displayName = "Card.Description";
 
 const bodyPadBySize: Record<CardSize, string> = {
   sm: "p-3 pt-1.5",
-  md: "p-5 pt-2.5",
+  md: "p-4 pt-2",
   lg: "p-6 pt-3",
 };
 
@@ -170,7 +170,7 @@ Body.displayName = "Card.Body";
 
 const footerPadBySize: Record<CardSize, string> = {
   sm: "gap-2 p-3 pt-2",
-  md: "gap-3 p-5 pt-3",
+  md: "gap-3 p-4 pt-3",
   lg: "gap-4 p-6 pt-4",
 };
 
@@ -181,11 +181,7 @@ const Footer = forwardRef<HTMLDivElement, HTMLAttributes<HTMLDivElement>>(
       <div
         data-slot="card-footer"
         ref={ref}
-        className={cn(
-          "flex items-center border-border/40 border-t",
-          footerPadBySize[size],
-          className,
-        )}
+        className={cn("flex items-center border-border border-t", footerPadBySize[size], className)}
         {...props}
       />
     );

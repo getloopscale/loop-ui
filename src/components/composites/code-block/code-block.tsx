@@ -39,13 +39,13 @@ const CodeBlock = forwardRef<HTMLDivElement, CodeBlockProps>(
         data-slot="code-block"
         ref={ref}
         className={cn(
-          "relative rounded-lg border border-border/40 bg-muted/40 font-mono text-body-sm",
+          "relative rounded-xl border border-border bg-muted/40 font-mono text-body-sm",
           className,
         )}
         {...props}
       >
         {caption !== undefined ? (
-          <div className="border-border/40 border-b px-3 py-1.5 font-sans text-label text-muted-foreground">
+          <div className="border-border border-b px-3 py-1.5 font-sans text-label text-muted-foreground">
             {caption}
           </div>
         ) : null}

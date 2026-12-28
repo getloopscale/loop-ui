@@ -108,7 +108,7 @@ const StatusDot = forwardRef<HTMLSpanElement, StatusDotProps>(
         ref={ref}
         aria-label={effectiveAriaLabel}
         className={cn(
-          "inline-flex items-center gap-1.5 font-mono text-label",
+          "inline-flex items-center gap-1.5 text-label",
           LABEL_COLOR[status],
           className,
         )}
