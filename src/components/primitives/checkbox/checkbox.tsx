@@ -17,7 +17,7 @@ import { cn } from "../../../lib/cn.js";
  */
 const checkboxVariants = cva(
   [
-    "peer relative shrink-0 rounded-sm border border-border bg-card",
+    "peer relative shrink-0 rounded-sm border border-muted-foreground/75 bg-card",
     "transition-[background-color,border-color,box-shadow] duration-base ease-out-soft",
     "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
     "data-[state=checked]:border-primary data-[state=checked]:bg-primary data-[state=checked]:text-primary-foreground",

@@ -5,7 +5,7 @@ import { cn } from "../../../lib/cn.js";
 
 const inputVariants = cva(
   [
-    "flex w-full rounded-lg border border-input bg-card",
+    "flex w-full rounded-lg border border-muted-foreground/75 bg-card",
     "text-foreground placeholder:text-muted-foreground",
     "transition-[box-shadow,border-color] duration-base ease-out-soft",
     "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
