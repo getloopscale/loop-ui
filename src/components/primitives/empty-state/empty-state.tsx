@@ -34,7 +34,7 @@ const EmptyState = forwardRef<HTMLDivElement, EmptyStateProps>(
       ref={ref}
       className={cn(
         "grid place-items-center gap-3 rounded-2xl border border-border bg-card px-6 py-12 text-center",
-        dashed ? "border-border/60 border-dashed" : "border-border/40",
+        dashed ? "border-border border-dashed" : "border-border",
         className,
       )}
       {...props}

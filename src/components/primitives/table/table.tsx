@@ -72,7 +72,7 @@ const Header = forwardRef<HTMLTableSectionElement, HTMLAttributes<HTMLTableSecti
       data-slot="table-header"
       ref={ref}
       className={cn(
-        "border-border/40 border-b text-label-caps text-muted-foreground uppercase tracking-wider",
+        "border-border border-b text-label-caps text-muted-foreground uppercase tracking-wider",
         className,
       )}
       {...props}
@@ -99,7 +99,7 @@ const Row = forwardRef<HTMLTableRowElement, HTMLAttributes<HTMLTableRowElement>>
       data-slot="table-row"
       ref={ref}
       className={cn(
-        "border-border/20 border-b transition-colors last:border-0 hover:bg-muted/40",
+        "border-border border-b transition-colors last:border-0 hover:bg-muted/40",
         className,
       )}
       {...props}

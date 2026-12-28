@@ -111,7 +111,7 @@ export function SpanWaterfall({
           <span
             data-slot="span-waterfall-needle"
             aria-hidden="true"
-            className="-top-4 -translate-x-1/2 pointer-events-none absolute z-10 whitespace-nowrap rounded bg-foreground px-1 text-[10px] text-background"
+            className="-top-4 -translate-x-1/2 pointer-events-none absolute z-10 whitespace-nowrap rounded-sm bg-foreground px-1 text-[10px] text-background"
             style={{ left: `${Math.min(needle.leftPct, 100)}%` }}
           >
             {needle.label}

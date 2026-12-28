@@ -73,7 +73,7 @@ describe("Card", () => {
     expect(screen.getByText("y").className).toContain("p-3");
   });
 
-  it("applies p-5 + text-title-lg when Card size omitted (default md, FAANG-density)", () => {
+  it("applies p-4 + text-title-md when Card size omitted (default md)", () => {
     render(
       <Card>
         <Card.Header>
@@ -81,8 +81,8 @@ describe("Card", () => {
         </Card.Header>
       </Card>,
     );
-    expect(screen.getByText("x").parentElement?.className ?? "").toContain("p-5");
-    expect(screen.getByText("x").className).toContain("text-title-lg");
+    expect(screen.getByText("x").parentElement?.className ?? "").toContain("p-4");
+    expect(screen.getByText("x").className).toContain("text-title-md");
   });
 
   it("applies p-6 + text-headline when Card size='lg' (FAANG-density)", () => {
@@ -99,6 +99,6 @@ describe("Card", () => {
 
   it("Card.Title used in isolation renders without crash (Context default md)", () => {
     render(<Card.Title>orphan</Card.Title>);
-    expect(screen.getByText("orphan").className).toContain("text-title-lg");
+    expect(screen.getByText("orphan").className).toContain("text-title-md");
   });
 });

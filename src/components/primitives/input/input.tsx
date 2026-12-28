@@ -5,7 +5,7 @@ import { cn } from "../../../lib/cn.js";
 
 const inputVariants = cva(
   [
-    "flex w-full rounded-lg border border-muted-foreground/75 bg-card",
+    "flex w-full rounded-md border border-muted-foreground/75 bg-card",
     "text-foreground placeholder:text-muted-foreground",
     "transition-[box-shadow,border-color] duration-base ease-out-soft",
     "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
@@ -31,7 +31,7 @@ const inputVariants = cva(
  *
  * Specifics:
  *   - height 40px (h-10) matching default Button md.
- *   - rounded-lg (8px) — matches buttons (compact Builder identity, 2026-07-16).
+ *   - rounded-md (7px) — matches buttons (compact Builder identity, 2026-07-16).
  *   - focus uses the brand-colored ring (--ring).
  *   - placeholder uses --muted-foreground.
  *

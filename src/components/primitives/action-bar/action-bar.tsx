@@ -67,7 +67,7 @@ const ActionBar = forwardRef<HTMLDivElement, ActionBarProps>(
               value={search.value}
               onChange={(e) => search.onChange(e.target.value)}
               className={cn(
-                "w-full rounded-md border border-border/40 bg-card py-2 pr-3 pl-9",
+                "w-full rounded-md border border-border bg-card py-2 pr-3 pl-9",
                 "font-sans text-body-sm text-foreground placeholder:text-muted-foreground",
                 "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
               )}
@@ -80,7 +80,7 @@ const ActionBar = forwardRef<HTMLDivElement, ActionBarProps>(
             onClick={onFilterClick}
             aria-label="Filter"
             className={cn(
-              "inline-flex size-9 items-center justify-center rounded-md border border-border/40",
+              "inline-flex size-9 items-center justify-center rounded-md border border-border",
               "text-muted-foreground transition-colors",
               "hover:bg-muted hover:text-foreground",
               "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",

@@ -51,7 +51,7 @@ const LoginSplit = forwardRef<HTMLDivElement, LoginSplitProps>(
         </div>
       </div>
       {footer ? (
-        <footer className="border-border/40 border-t px-6 py-3 text-center text-body-sm text-muted-foreground">
+        <footer className="border-border border-t px-6 py-3 text-center text-body-sm text-muted-foreground">
           {footer}
         </footer>
       ) : null}

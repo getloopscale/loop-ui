@@ -1,6 +1,6 @@
 import * as ToastPrimitive from "@radix-ui/react-toast";
 import { type VariantProps, cva } from "class-variance-authority";
-import { AlertCircle, CheckCircle2, Info, TriangleAlert, X } from "lucide-react";
+import { CheckCircle2, CircleX, Info, TriangleAlert, X } from "lucide-react";
 import { forwardRef } from "react";
 import type { ComponentPropsWithoutRef, ElementRef, ReactNode } from "react";
 import { cn } from "../../../lib/cn.js";
@@ -32,11 +32,11 @@ const toastVariants = cva(
   {
     variants: {
       variant: {
-        default: "border-border/40 bg-popover text-popover-foreground",
+        default: "border-border bg-popover text-popover-foreground",
         info: "border-primary/40 bg-popover text-popover-foreground",
         success: "border-success/40 bg-popover text-popover-foreground",
         warning: "border-warning/40 bg-popover text-popover-foreground",
-        destructive: "border-destructive/50 bg-popover text-popover-foreground",
+        destructive: "border-destructive/40 bg-popover text-popover-foreground",
       },
       size: {
         sm: "p-3 text-body-sm",
@@ -53,7 +53,7 @@ const iconForVariant: Record<NonNullable<ToastVariant>, ReactNode> = {
   info: <Info className="size-4 shrink-0 text-primary" aria-hidden="true" />,
   success: <CheckCircle2 className="size-4 shrink-0 text-success" aria-hidden="true" />,
   warning: <TriangleAlert className="size-4 shrink-0 text-warning" aria-hidden="true" />,
-  destructive: <AlertCircle className="size-4 shrink-0 text-destructive" aria-hidden="true" />,
+  destructive: <CircleX className="size-4 shrink-0 text-destructive" aria-hidden="true" />,
 };
 
 type ToastVariant = NonNullable<VariantProps<typeof toastVariants>["variant"]>;
@@ -134,7 +134,7 @@ const ToastAction = forwardRef<
     data-slot="toast-action"
     ref={ref}
     className={cn(
-      "mt-2 inline-flex h-7 items-center rounded-md border border-border/60 bg-card px-2 font-sans text-foreground text-label",
+      "mt-2 inline-flex h-7 items-center rounded-md border border-border bg-card px-2 font-sans text-foreground text-label",
       "transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
       className,
     )}

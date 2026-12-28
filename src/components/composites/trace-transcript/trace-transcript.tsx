@@ -112,7 +112,7 @@ function Row({ row, ...ctx }: { row: TranscriptRow } & RowCtx) {
         aria-expanded={!collapsed}
         aria-label={collapsed ? "Expand group" : "Collapse group"}
         onClick={() => ctx.onToggleGroup?.(row.groupId ?? "")}
-        className="flex w-full items-center gap-1.5 rounded px-1 py-0.5 text-left text-muted-foreground text-xs hover:bg-muted/40"
+        className="flex w-full items-center gap-1.5 rounded-sm px-1 py-0.5 text-left text-muted-foreground text-xs hover:bg-muted/40"
       >
         {collapsed ? (
           <ChevronRight className="h-3.5 w-3.5" />

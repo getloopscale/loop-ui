@@ -180,7 +180,7 @@ function JsonNodeHeader({
         aria-expanded={expanded}
         aria-label={`Toggle ${nodeKey ?? "root"}`}
         onClick={onToggle}
-        className="inline-flex size-4 shrink-0 translate-y-0.5 items-center justify-center rounded text-muted-foreground hover:text-foreground"
+        className="inline-flex size-4 shrink-0 translate-y-0.5 items-center justify-center rounded-sm text-muted-foreground hover:text-foreground"
       >
         <ChevronRight
           aria-hidden
@@ -260,7 +260,7 @@ function JsonNode(props: NodeProps) {
         onToggle={() => onToggle(path, !expanded)}
       />
       {expanded && (
-        <ul className="m-0 grid list-none gap-0.5 border-border/40 border-l pl-4">
+        <ul className="m-0 grid list-none gap-0.5 border-border border-l pl-4">
           {entries.map(([entryKey, entryValue]) => (
             <JsonNode
               key={entryKey}

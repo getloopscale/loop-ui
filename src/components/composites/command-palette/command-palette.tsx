@@ -84,7 +84,7 @@ function CommandPalette({
           Type to search commands. Use arrow keys to navigate, Enter to select, Escape to close.
         </Dialog.Description>
         <CommandPrimitive label="Command palette" shouldFilter {...(filter ? { filter } : {})}>
-          <div className="flex items-center gap-2 border-border/40 border-b px-4 py-3">
+          <div className="flex items-center gap-2 border-border border-b px-4 py-3">
             <Search className="size-4 text-muted-foreground" aria-hidden="true" />
             <CommandPrimitive.Input
               value={search}

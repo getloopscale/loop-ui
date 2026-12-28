@@ -18,7 +18,7 @@ const List = forwardRef<
     data-slot="tabs-list"
     ref={ref}
     className={cn(
-      "inline-flex h-10 items-center border-border/40 border-b text-muted-foreground",
+      "inline-flex h-10 items-center border-border border-b text-muted-foreground",
       className,
     )}
     {...props}

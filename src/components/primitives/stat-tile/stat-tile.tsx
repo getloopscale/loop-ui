@@ -46,7 +46,7 @@ const StatTile = forwardRef<HTMLElement, StatTileProps>(
         {(Icon !== undefined || isInteractive) && (
           <div className="mb-3 flex items-center justify-between">
             {Icon !== undefined ? (
-              <div className="flex size-8 items-center justify-center rounded-lg border border-border/40 bg-muted/40">
+              <div className="flex size-8 items-center justify-center rounded-lg border border-border bg-muted/40">
                 <Icon aria-hidden="true" className="size-4 text-muted-foreground" />
               </div>
             ) : (
@@ -66,7 +66,10 @@ const StatTile = forwardRef<HTMLElement, StatTileProps>(
         <div className="mt-1 font-sans text-body-sm text-muted-foreground">{label}</div>
         {delta !== undefined && TrendIcon !== null ? (
           <div
-            className={cn("mt-2 inline-flex items-center gap-1 font-mono text-label", trendColor)}
+            className={cn(
+              "mt-2 inline-flex items-center gap-1 text-label tabular-nums",
+              trendColor,
+            )}
           >
             <TrendIcon aria-hidden="true" className="size-3" />
             <span>{delta.value}</span>
@@ -83,8 +86,8 @@ const StatTile = forwardRef<HTMLElement, StatTileProps>(
           type="button"
           onClick={onClick}
           className={cn(
-            "group block w-full rounded-xl border border-border/40 bg-card p-5 text-left",
-            "cursor-pointer transition-colors hover:border-primary/30",
+            "group block w-full rounded-xl border border-border bg-card p-4 text-left",
+            "cursor-pointer transition-colors hover:border-primary/40",
             "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
             className,
           )}
@@ -99,7 +102,7 @@ const StatTile = forwardRef<HTMLElement, StatTileProps>(
       <div
         data-slot="stat-tile"
         ref={ref as React.Ref<HTMLDivElement>}
-        className={cn("rounded-xl border border-border/40 bg-card p-5", className)}
+        className={cn("rounded-xl border border-border bg-card p-4", className)}
       >
         {inner}
       </div>

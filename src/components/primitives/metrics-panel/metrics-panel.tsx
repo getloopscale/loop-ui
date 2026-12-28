@@ -69,7 +69,7 @@ const MetricsPanel = forwardRef<HTMLDivElement, MetricsPanelProps>(
     <div
       data-slot="metrics-panel"
       ref={ref}
-      className={cn("rounded-xl border border-border bg-card p-5 shadow-sm", className)}
+      className={cn("rounded-xl border border-border bg-card p-4 shadow-sm", className)}
       {...props}
     >
       {title || description ? (
@@ -111,7 +111,7 @@ function Tile({ metric }: { metric: Metric }) {
       onClick={metric.onClick}
       aria-label={ariaLabel}
       className={cn(
-        "flex flex-col gap-2 rounded-lg border border-border/30 bg-muted/30 p-4 text-left",
+        "flex flex-col gap-2 rounded-md border border-border bg-muted/30 p-3 text-left",
         "transition-colors duration-base ease-out-soft",
         interactive &&
           "hover:border-primary/40 hover:bg-muted/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card",

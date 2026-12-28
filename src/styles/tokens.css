@@ -84,13 +84,13 @@
   /* Radii ------------------------------------------------------------- */
   --radius-none: 0px;
   --radius-sm: 4px;
-  --radius-md: 6px;
+  --radius-md: 7px;
   --radius-lg: 10px;
-  --radius-xl: 14px;
-  --radius-2xl: 20px;
+  --radius-xl: 10px;
+  --radius-2xl: 10px;
   --radius-full: 9999px;
   /* shadcn compat */
-  --radius: 14px;
+  --radius: 10px;
 
   /* Spacing scale (4px base) ------------------------------------------ */
   --space-1: 4px;
@@ -108,13 +108,11 @@
   --space-32: 128px;
 
   /* Elevation. Shadows take their ink from --foreground and the glow from --primary. */
-  --shadow-sm: 0 1px 2px 0 color-mix(in oklch, var(--foreground) 6%, transparent);
-  --shadow-md: 0 2px 8px -2px color-mix(in oklch, var(--foreground) 8%, transparent), 0 1px 3px
-    color-mix(in oklch, var(--foreground) 6%, transparent);
-  --shadow-lg: 0 12px 32px -8px color-mix(in oklch, var(--foreground) 12%, transparent), 0 4px 12px
-    color-mix(in oklch, var(--foreground) 8%, transparent);
-  --shadow-glow: 0 0 24px color-mix(in oklch, var(--primary) 25%, transparent);
-  --shadow-glow-strong: 0 0 32px color-mix(in oklch, var(--primary) 40%, transparent);
+  --shadow-sm: 0 0 #0000;
+  --shadow-md: 0 0 #0000;
+  --shadow-lg: 0 0 #0000;
+  --shadow-glow: 0 0 #0000;
+  --shadow-glow-strong: 0 0 #0000;
 
   /* Motion ------------------------------------------------------------ */
   --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
@@ -182,11 +180,11 @@
   --status-info-foreground: #111415;
 
   /* Shadows are heavier ink against the dark surface. */
-  --shadow-sm: 0 1px 2px 0 oklch(0 0 0 / 0.4);
-  --shadow-md: 0 2px 8px -2px oklch(0 0 0 / 0.5), 0 1px 3px oklch(0 0 0 / 0.4);
-  --shadow-lg: 0 12px 32px -8px oklch(0 0 0 / 0.6), 0 4px 12px oklch(0 0 0 / 0.4);
-  --shadow-glow: 0 0 24px color-mix(in oklch, var(--primary-glow) 40%, transparent);
-  --shadow-glow-strong: 0 0 36px color-mix(in oklch, var(--primary-glow) 60%, transparent);
+  --shadow-sm: 0 0 #0000;
+  --shadow-md: 0 0 #0000;
+  --shadow-lg: 0 0 #0000;
+  --shadow-glow: 0 0 #0000;
+  --shadow-glow-strong: 0 0 #0000;
 }
 
 /* Forced colors (Windows High Contrast Mode) — D7 / ADR-0008 ----------- *

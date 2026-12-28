@@ -84,7 +84,7 @@ const DeploymentRow = forwardRef<HTMLDivElement, DeploymentRowProps>(
         data-slot="deployment-row"
         ref={ref}
         className={cn(
-          "grid grid-cols-[auto_1fr_auto] items-center gap-4 border-border/40 border-b px-4 py-3",
+          "grid grid-cols-[auto_1fr_auto] items-center gap-4 border-border border-b px-4 py-3",
           "last:border-b-0",
           "transition-colors hover:bg-muted/40",
           className,

@@ -19,25 +19,21 @@ import { cn } from "../../../lib/cn.js";
  * "Running", "Failed" rows in deployment lists.
  */
 const badgeVariants = cva(
-  [
-    "inline-flex items-center gap-1.5 rounded-full border",
-    "font-sans uppercase tracking-wider",
-    "transition-colors",
-  ],
+  ["inline-flex items-center gap-1.5 rounded-full border", "font-mono", "transition-colors"],
   {
     variants: {
       variant: {
-        default: "border-border/40 bg-muted text-muted-foreground",
-        primary: "border-primary/30 bg-primary/10 text-primary",
+        default: "border-border bg-muted text-muted-foreground",
+        primary: "border-primary/40 bg-card text-primary",
         accent: "border-accent bg-accent text-accent-foreground",
-        success: "border-success/40 bg-success/15 text-success",
-        warning: "border-warning/40 bg-warning/15 text-warning",
-        destructive: "border-destructive/40 bg-destructive/15 text-destructive",
+        success: "border-success/40 bg-card text-success",
+        warning: "border-warning/40 bg-card text-warning",
+        destructive: "border-destructive/40 bg-card text-destructive",
         outline: "border-border bg-transparent text-foreground",
       },
       size: {
-        sm: "px-2 py-0.5 text-label-caps",
-        md: "px-2.5 py-0.5 text-label",
+        sm: "px-2 py-0.5 text-label-caps tracking-normal",
+        md: "px-2.5 py-0.5 text-label-caps tracking-normal",
         lg: "px-3 py-1 text-body-md",
       },
     },

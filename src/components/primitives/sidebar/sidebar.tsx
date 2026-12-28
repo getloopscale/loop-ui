@@ -33,7 +33,7 @@ const Root = forwardRef<HTMLElement, HTMLAttributes<HTMLElement>>(
       data-slot="sidebar"
       ref={ref}
       className={cn(
-        "flex h-full w-64 flex-col border-border/40 border-r bg-card text-card-foreground",
+        "flex h-full w-64 flex-col border-border border-r bg-card text-card-foreground",
         className,
       )}
       {...props}
@@ -47,7 +47,7 @@ const Header = forwardRef<HTMLDivElement, HTMLAttributes<HTMLDivElement>>(
     <div
       data-slot="sidebar-header"
       ref={ref}
-      className={cn("flex h-16 items-center gap-3 border-border/40 border-b px-5", className)}
+      className={cn("flex h-16 items-center gap-3 border-border border-b px-5", className)}
       {...props}
     />
   ),
@@ -177,7 +177,7 @@ function ItemCount({
   return (
     <span
       className={cn(
-        "ml-auto rounded-full px-1.5 py-0.5 font-mono text-label",
+        "ml-auto rounded-full px-1.5 py-0.5 text-label tabular-nums",
         active ? "bg-primary text-primary-foreground" : "bg-muted-foreground/15",
       )}
     >
@@ -196,7 +196,7 @@ const Item = forwardRef<HTMLElement, ItemProps>(
     ref,
   ) => {
     const classes = cn(
-      "group flex w-full items-center gap-3 rounded-lg px-2 py-2",
+      "group flex w-full items-center gap-3 rounded-md px-2 py-2",
       "font-medium font-sans text-body-sm",
       "transition-colors duration-base ease-out-soft",
       "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card",
@@ -272,7 +272,7 @@ const Footer = forwardRef<HTMLDivElement, HTMLAttributes<HTMLDivElement>>(
     <div
       data-slot="sidebar-footer"
       ref={ref}
-      className={cn("mt-auto border-border/40 border-t px-5 py-4", className)}
+      className={cn("mt-auto border-border border-t px-5 py-4", className)}
       {...props}
     />
   ),
