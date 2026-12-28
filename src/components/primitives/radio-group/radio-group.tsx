@@ -38,7 +38,7 @@ const RadioGroupItem = forwardRef<
     data-slot="radio-group-item"
     ref={ref}
     className={cn(
-      "aspect-square size-4 rounded-full border border-border bg-card text-primary",
+      "aspect-square size-4 rounded-full border border-muted-foreground/75 bg-card text-primary",
       "transition-[border-color,box-shadow] duration-base ease-out-soft",
       "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
       "data-[state=checked]:border-primary",
