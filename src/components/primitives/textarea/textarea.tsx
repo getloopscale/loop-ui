@@ -16,7 +16,7 @@ import { cn } from "../../../lib/cn.js";
  */
 const textareaVariants = cva(
   [
-    "flex w-full resize-y rounded-md border border-muted-foreground/75 bg-card",
+    "flex w-full resize-y rounded-md border border-muted-foreground/35 bg-card",
     "text-foreground placeholder:text-muted-foreground",
     "transition-[box-shadow,border-color] duration-base ease-out-soft",
     "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",

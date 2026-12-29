@@ -103,7 +103,7 @@ const EnvVarEditor = forwardRef<HTMLDivElement, EnvVarEditorProps>(
               onChange={(e) => setNewScope(e.target.value)}
               aria-label="Variable scope"
               className={cn(
-                "h-10 rounded-md border border-muted-foreground/75 bg-card px-3",
+                "h-10 rounded-md border border-muted-foreground/35 bg-card px-3",
                 "font-sans text-body-sm",
                 "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card",
               )}
