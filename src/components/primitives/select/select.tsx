@@ -15,7 +15,7 @@ import { cn } from "../../../lib/cn.js";
  */
 const selectTriggerVariants = cva(
   [
-    "flex w-full items-center justify-between gap-2 rounded-md border border-muted-foreground/75 bg-card",
+    "flex w-full items-center justify-between gap-2 rounded-md border border-muted-foreground/35 bg-card",
     "text-foreground placeholder:text-muted-foreground",
     "transition-[border-color,box-shadow] duration-base ease-out-soft",
     "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
